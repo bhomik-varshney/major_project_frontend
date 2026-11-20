@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./workspace.css";
+@import "./nexus.css";
 
 @custom-variant dark (&:is(.dark *));
 

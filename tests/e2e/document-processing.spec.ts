@@ -39,7 +39,7 @@ test("resume upload, real processing, evidence review, correction, confirmation,
 }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Enter Ascendra" }).first().click();
-  await expect(page.getByRole("heading", { name: "Your next chapter starts here." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your career, connected." })).toBeVisible();
   await uploadResume(page);
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
@@ -81,7 +81,7 @@ test("resume upload, real processing, evidence review, correction, confirmation,
   await expect(page.getByText("Reviewed sources", { exact: true })).toBeVisible();
   await expect(page.getByText("Last confirmation:", { exact: false })).toBeVisible();
   await page.getByRole("link", { name: "Overview", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Welcome back, Nisha." })).toBeVisible();
+  await expect(page.getByText("Welcome back, Nisha.", { exact: true })).toBeVisible();
   await expect(page.getByText("3 reviewed from documents", { exact: true })).toBeVisible();
   await expect(
     page.getByText("Reviewed document information saved to your profile.", { exact: true }),

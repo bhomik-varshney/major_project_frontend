@@ -187,3 +187,7 @@ The optional Groq checkbox consents to exporting selected evidence/job context f
 Use **Resume tailoring** or **Applications → Tailor resume** for a separate job-specific one-page document in the supplied navy LaTeX design. Seven views cover requirements, plan, source-backed content editing, comparison, PDF preview, validation and approval/attachment. Source-only TeX facts must first be confirmed through profile review; uploaded TeX is a passive reference. Unsupported claims/edits are rejected, and original documents/profile remain unchanged. Optional Groq/CrewAI processing requires per-version consent.
 
 See the [implementation report](../major_project_backend/docs/resume-tailoring-agent.md). Run `npx playwright test tests/e2e/resume-tailoring.spec.ts` against isolated API/data; the fixtures are synthetic.
+
+### Career Nexus dashboard
+
+The connected dashboard is available at `/dashboard`. It uses saved profile and career-workflow data, with a live read-only agent observatory. Architecture, data provenance, accessibility, streaming behavior and validation are documented in [Career Nexus](docs/career-nexus.md).

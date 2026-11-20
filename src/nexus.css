@@ -1,0 +1,1117 @@
+/* Career Nexus extends the existing locally hosted editorial design system. */
+.career-workspace {
+  background:
+    radial-gradient(
+      ellipse at 22% 2%,
+      color-mix(in oklch, var(--burgundy) 9%, transparent),
+      transparent 45%
+    ),
+    var(--background);
+}
+.career-sidebar {
+  background: linear-gradient(
+    165deg,
+    color-mix(in oklch, var(--burgundy) 9%, var(--background)),
+    var(--background) 38%
+  );
+}
+.career-sidebar > div:first-child .font-display {
+  font-size: 23px;
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+}
+.nexus-dashboard {
+  --nexus-hairline: color-mix(in oklch, var(--rose) 19%, transparent);
+  --nexus-quiet: color-mix(in oklch, var(--rose) 5%, var(--charcoal));
+}
+.nexus-intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.nexus-intro h1 {
+  font-family: var(--font-display);
+  font-size: clamp(42px, 4.3vw, 66px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin: 12px 0;
+}
+.nexus-intro h1 > span {
+  color: var(--rose);
+}
+.nexus-intro-serif {
+  font-family: var(--font-display);
+  font-size: clamp(19px, 2vw, 25px);
+  font-style: italic;
+  color: var(--rose-gold);
+}
+.nexus-intro-copy {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted-foreground);
+  margin-top: 10px;
+}
+.nexus-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  color: var(--rose-gold);
+  line-height: 1.6;
+  cursor: pointer;
+}
+.nexus-text-link:hover {
+  color: var(--foreground);
+}
+.nexus-text-link svg {
+  flex-shrink: 0;
+}
+.nexus-dashboard .btn-rose,
+.nexus-drawer .btn-rose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid color-mix(in oklch, var(--rose-gold) 60%, transparent);
+  border-radius: 8px;
+  background: linear-gradient(145deg, var(--rose-gold), var(--rose));
+  padding: 12px 17px;
+  color: var(--background);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  transition:
+    filter 0.2s,
+    box-shadow 0.2s;
+}
+.nexus-dashboard .btn-rose:hover,
+.nexus-drawer .btn-rose:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 3px 16px -9px var(--rose);
+}
+.nexus-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.nexus-primary {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.nexus-hero {
+  border-color: var(--nexus-hairline);
+  overflow: hidden;
+  padding: 26px 28px 20px;
+  background:
+    radial-gradient(
+      ellipse at 50% 55%,
+      color-mix(in oklch, var(--burgundy) 25%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in oklch, var(--burgundy) 17%, var(--charcoal)),
+      var(--background) 60%,
+      color-mix(in oklch, var(--burgundy) 20%, var(--background))
+    );
+  transform: perspective(1600px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform 0.25s ease-out,
+    border-color 0.3s;
+}
+.nexus-hero-top,
+.nexus-hero-heading,
+.nexus-hero-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+.nexus-hero-top .eyebrow {
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+.nexus-verification {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.nexus-verification.is-confirmed {
+  color: oklch(0.79 0.09 150);
+}
+.nexus-hero-heading {
+  margin-top: 26px;
+}
+.nexus-hero-heading h2 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.1;
+}
+.nexus-hero-heading p {
+  margin-top: 7px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  max-width: 330px;
+}
+.nexus-edition {
+  align-self: start;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--rose-gold);
+  text-align: right;
+  line-height: 1.8;
+}
+.nexus-edition span {
+  display: block;
+  color: var(--muted-foreground);
+}
+.nexus-constellation {
+  position: relative;
+  height: 390px;
+  margin: 16px -8px 6px;
+}
+.nexus-orbits {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+}
+.nexus-orbits ellipse {
+  fill: none;
+  stroke: var(--rose);
+  stroke-opacity: 0.17;
+  stroke-width: 0.7;
+  stroke-dasharray: 2 5;
+}
+.nexus-orbits path {
+  fill: none;
+  stroke: var(--rose);
+  stroke-opacity: 0.23;
+  stroke-width: 0.65;
+}
+.nexus-orbits circle {
+  fill: var(--rose-gold);
+  filter: drop-shadow(0 0 4px var(--rose));
+}
+.nexus-identity {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 1;
+}
+.nexus-avatar {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  padding: 2px;
+  border: 1px solid color-mix(in oklch, var(--rose) 60%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 10%,
+    color-mix(in oklch, var(--rose) 26%, var(--charcoal)),
+    var(--charcoal)
+  );
+  box-shadow:
+    0 0 0 9px color-mix(in oklch, var(--rose) 4%, transparent),
+    0 0 45px -12px var(--rose);
+  font-family: var(--font-display);
+  font-size: 33px;
+  color: var(--rose-gold);
+}
+.nexus-identity strong {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 400;
+  margin-top: 12px;
+}
+.nexus-identity > span:not(.nexus-avatar) {
+  font-size: 10px;
+  margin-top: 5px;
+  color: var(--rose-gold);
+}
+.nexus-identity small {
+  font-size: 9px;
+  margin-top: 4px;
+  color: var(--muted-foreground);
+}
+.nexus-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 130px;
+  text-align: center;
+  z-index: 2;
+  cursor: pointer;
+  border-radius: 12px;
+  padding: 6px;
+}
+.nexus-node-0 {
+  left: 50%;
+  top: 10%;
+}
+.nexus-node-1 {
+  left: 85%;
+  top: 30%;
+}
+.nexus-node-2 {
+  left: 85%;
+  top: 70%;
+}
+.nexus-node-3 {
+  left: 50%;
+  top: 90%;
+}
+.nexus-node-4 {
+  left: 15%;
+  top: 70%;
+}
+.nexus-node-5 {
+  left: 15%;
+  top: 30%;
+}
+.nexus-node-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in oklch, var(--rose) 40%, transparent);
+  border-radius: 50%;
+  background: linear-gradient(
+    145deg,
+    color-mix(in oklch, var(--burgundy) 55%, var(--charcoal)),
+    var(--background)
+  );
+  box-shadow: 0 0 0 5px color-mix(in oklch, var(--rose) 3%, transparent);
+  color: var(--rose-gold);
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.nexus-node:hover .nexus-node-icon,
+.nexus-node:focus-visible .nexus-node-icon {
+  box-shadow:
+    0 0 24px -5px var(--rose),
+    0 0 0 5px color-mix(in oklch, var(--rose) 8%, transparent);
+  transform: translateY(-2px);
+}
+.nexus-node strong {
+  font-size: 11px;
+  font-weight: 500;
+}
+.nexus-node small {
+  display: block;
+  font-size: 9px;
+  color: var(--muted-foreground);
+  margin-top: 3px;
+  max-width: 126px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nexus-node:hover strong {
+  color: var(--rose-gold);
+}
+.nexus-hero-bottom {
+  margin-top: 22px;
+  padding-top: 17px;
+  border-top: 1px solid var(--nexus-hairline);
+  font-size: 9px;
+  color: var(--muted-foreground);
+}
+.nexus-hero-bottom a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rose-gold);
+  font-size: 10px;
+}
+.nexus-next-move {
+  padding: 26px 28px;
+  background: linear-gradient(
+    115deg,
+    color-mix(in oklch, var(--burgundy) 15%, var(--charcoal)),
+    var(--charcoal)
+  );
+}
+.nexus-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rose-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 9px;
+}
+.nexus-next-move h2 {
+  font-family: var(--font-display);
+  font-size: 31px;
+  line-height: 1.15;
+  margin-top: 13px;
+}
+.nexus-next-move > p {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.9;
+  margin-top: 12px;
+  max-width: 610px;
+}
+.nexus-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 23px;
+}
+.nexus-actions .btn-rose {
+  font-size: 11px;
+  padding: 12px 17px;
+}
+.nexus-observatory {
+  padding: 24px 19px 18px;
+  border-color: var(--nexus-hairline);
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklch, var(--burgundy) 9%, var(--charcoal)),
+    var(--background) 60%
+  );
+}
+.nexus-observatory-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nexus-observatory-title h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.25;
+  margin-top: 3px;
+}
+.nexus-observatory-title .eyebrow {
+  font-size: 8px;
+}
+.nexus-agent-symbol {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  border: 1px solid var(--nexus-hairline);
+  color: var(--rose);
+}
+.nexus-stream {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 18px 0 12px;
+  font-size: 9px;
+  color: var(--muted-foreground);
+}
+.nexus-stream > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nexus-stream i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+.nexus-stream.is-live i {
+  background: oklch(0.79 0.12 150);
+  box-shadow: 0 0 8px oklch(0.79 0.12 150 / 0.2);
+}
+.nexus-stream button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nexus-observatory-note,
+.nexus-stream-note {
+  font-size: 10px;
+  color: var(--muted-foreground);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+.nexus-stream-note {
+  color: var(--rose-gold);
+}
+.nexus-agent {
+  border-top: 1px solid var(--border);
+}
+.nexus-agent > summary {
+  display: flex;
+  gap: 10px;
+  padding: 15px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.nexus-agent > summary::-webkit-details-marker {
+  display: none;
+}
+.nexus-agent-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border: 1px solid var(--nexus-hairline);
+  border-radius: 50%;
+  color: var(--rose-gold);
+  background: var(--nexus-quiet);
+}
+.nexus-agent-body {
+  flex: 1;
+  min-width: 0;
+}
+.nexus-agent-heading {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.nexus-agent-heading > strong {
+  font-size: 10px;
+  font-weight: 500;
+}
+.nexus-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  line-height: 1.4;
+  padding: 3px 5px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.nexus-status i {
+  display: inline-block;
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nexus-agent[data-state="Active"] .nexus-status,
+.nexus-agent[data-state="Retrying"] .nexus-status {
+  color: var(--rose-gold);
+  border-color: var(--nexus-hairline);
+}
+.nexus-agent[data-state="Active"] .nexus-status i,
+.nexus-agent[data-state="Retrying"] .nexus-status i {
+  animation: nexus-pulse 2s ease-in-out infinite;
+}
+.nexus-agent[data-state="Completed"] .nexus-status {
+  color: oklch(0.79 0.09 150);
+}
+.nexus-agent[data-state="Failed"] .nexus-status {
+  color: oklch(0.77 0.14 20);
+}
+.nexus-agent[data-state="Waiting for approval"] .nexus-status {
+  color: oklch(0.82 0.09 78);
+}
+.nexus-agent-task {
+  display: block;
+  font-size: 9px;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.nexus-agent-time {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 8px;
+  margin-top: 7px;
+}
+.nexus-agent-time > span {
+  color: var(--rose-gold);
+}
+.nexus-agent-events {
+  border-left: 1px solid var(--nexus-hairline);
+  padding: 0 0 17px 13px;
+  margin: 0 0 3px 15px;
+}
+.nexus-agent-events ol {
+  margin: 15px 0;
+}
+.nexus-agent-events li {
+  position: relative;
+  padding: 0 0 12px 12px;
+}
+.nexus-agent-events li > i {
+  position: absolute;
+  left: -17px;
+  top: 5px;
+  width: 5px;
+  height: 5px;
+  background: var(--rose);
+  border-radius: 50%;
+}
+.nexus-agent-events li strong {
+  font-size: 8px;
+  color: var(--rose-gold);
+  letter-spacing: 0.03em;
+}
+.nexus-agent-events li p,
+.nexus-agent-events li time {
+  font-size: 9px;
+  color: var(--muted-foreground);
+  line-height: 1.7;
+}
+.nexus-agent-events li time {
+  opacity: 0.75;
+}
+.nexus-observatory-foot {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 8px;
+}
+.nexus-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  font-size: 9px;
+}
+.nexus-progress progress {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--rose);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.nexus-section-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+.nexus-section-header h2,
+.nexus-activity h2 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 2.8vw, 37px);
+  line-height: 1.2;
+  margin-top: 8px;
+}
+.nexus-opportunities {
+  margin-top: 46px;
+}
+.nexus-meta {
+  font-size: 10px;
+  color: var(--muted-foreground);
+  line-height: 1.7;
+}
+.nexus-opportunity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.nexus-opportunity {
+  display: flex;
+  flex-direction: column;
+  padding: 23px 21px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: linear-gradient(
+    140deg,
+    color-mix(in oklch, var(--burgundy) 7%, var(--charcoal)),
+    var(--background)
+  );
+  min-width: 0;
+}
+.nexus-opportunity-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 9px;
+  color: var(--muted-foreground);
+}
+.nexus-score {
+  color: oklch(0.79 0.09 150);
+}
+.nexus-opportunity h3 {
+  font-family: var(--font-display);
+  font-size: 27px;
+  line-height: 1.15;
+  margin: 18px 0 12px;
+}
+.nexus-location {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.nexus-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 20px;
+}
+.nexus-skill-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 9px;
+  color: var(--rose-gold);
+}
+.nexus-missing {
+  font-size: 10px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  margin: 13px 0 20px;
+}
+.nexus-opportunity-source {
+  font-size: 8px;
+  color: var(--muted-foreground);
+  margin-top: auto;
+}
+.nexus-opportunity-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.nexus-opportunity-actions .nexus-text-link {
+  font-size: 10px;
+}
+.nexus-empty {
+  padding: 30px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.nexus-empty h3 {
+  font-family: var(--font-display);
+  font-size: 25px;
+  color: var(--foreground);
+  margin-bottom: 7px;
+}
+.nexus-empty-orbit {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in oklch, var(--burgundy) 8%, transparent),
+    transparent
+  );
+}
+.nexus-empty-orbit p {
+  max-width: 680px;
+}
+.nexus-empty-orbit .nexus-text-link {
+  margin-top: 15px;
+}
+.nexus-orbit-mark {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 1px solid var(--nexus-hairline);
+  border-radius: 50%;
+  color: var(--rose);
+  flex-shrink: 0;
+}
+.nexus-trajectory {
+  padding: 38px 0;
+  margin-top: 40px;
+  border-block: 1px solid var(--border);
+}
+.nexus-trajectory ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 28px;
+}
+.nexus-trajectory li {
+  position: relative;
+  padding: 0 18px 0 0;
+}
+.nexus-trajectory li::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 28px;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+}
+.nexus-trajectory li:last-child::before {
+  display: none;
+}
+.nexus-step-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--background);
+  font-size: 9px;
+  color: var(--muted-foreground);
+  margin-bottom: 14px;
+}
+.nexus-trajectory li[data-state="Completed"] .nexus-step-dot {
+  border-color: color-mix(in oklch, var(--rose) 40%, transparent);
+  color: var(--rose-gold);
+  background: var(--nexus-quiet);
+}
+.nexus-trajectory h3 {
+  font-size: 12px;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.nexus-trajectory li p,
+.nexus-trajectory li small {
+  font-size: 9px;
+  color: var(--muted-foreground);
+  margin-top: 6px;
+  display: block;
+}
+.nexus-trajectory .nexus-text-link {
+  font-size: 10px;
+  margin-top: 17px;
+}
+.nexus-activity {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 35px;
+  margin-top: 42px;
+}
+.nexus-activity > div > p:last-child {
+  margin-top: 12px;
+}
+.nexus-activity li {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: baseline;
+  font-size: 11px;
+}
+.nexus-activity li > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--rose);
+  flex-shrink: 0;
+}
+.nexus-activity li p {
+  flex: 1;
+}
+.nexus-activity time {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.nexus-muted {
+  font-size: 12px;
+  line-height: 1.85;
+  color: var(--muted-foreground);
+}
+.nexus-error {
+  color: oklch(0.77 0.14 20);
+  font-size: 10px;
+  margin-top: 10px;
+}
+.nexus-drawer {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklch, var(--burgundy) 10%, var(--background)),
+    var(--background) 40%
+  );
+}
+.nexus-drawer .eyebrow {
+  margin-top: 15px;
+  font-size: 9px;
+}
+.nexus-detail-list li {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+.nexus-detail-list strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.nexus-detail-list p {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.9;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.nexus-detail-callout {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.nexus-detail-callout p,
+.nexus-detail-callout small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.8;
+  margin-top: 10px;
+  display: block;
+}
+.nexus-notification-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 5px;
+  color: var(--muted-foreground);
+}
+.nexus-notification-button i {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  width: 4px;
+  height: 4px;
+  background: var(--rose);
+  border-radius: 50%;
+}
+.nexus-notifications {
+  position: absolute;
+  right: -40px;
+  top: 40px;
+  width: min(290px, calc(100vw - 32px));
+  border: 1px solid var(--border);
+  padding: 20px;
+  background: var(--charcoal);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px oklch(0 0 0/0.5);
+}
+.nexus-notifications strong {
+  font-size: 13px;
+}
+.nexus-notifications p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--muted-foreground);
+  margin: 12px 0;
+}
+.nexus-dashboard :is(button, a, summary):focus-visible,
+.nexus-notification-button:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 5px;
+}
+@keyframes nexus-pulse {
+  50% {
+    opacity: 0.4;
+    box-shadow: 0 0 8px var(--rose);
+  }
+}
+@media (min-width: 1500px) {
+  .nexus-main-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  }
+  .nexus-constellation {
+    height: 425px;
+  }
+}
+@media (max-width: 1199px) {
+  .nexus-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nexus-observatory {
+    display: block;
+  }
+  .nexus-observatory .nexus-agent {
+    display: inline-block;
+    width: calc(50% - 9px);
+    vertical-align: top;
+    margin-right: 9px;
+  }
+  .nexus-constellation {
+    max-width: 700px;
+    margin-inline: auto;
+  }
+  .nexus-opportunity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nexus-opportunity:last-child {
+    grid-column: 1/-1;
+  }
+  .nexus-intro > .nexus-text-link {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .nexus-hero {
+    padding: 22px 18px;
+  }
+  .nexus-hero-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nexus-hero-heading h2 {
+    font-size: 29px;
+  }
+  .nexus-edition {
+    display: none;
+  }
+  .nexus-constellation {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 25px 0 0;
+  }
+  .nexus-orbits {
+    display: none;
+  }
+  .nexus-identity {
+    position: static;
+    transform: none;
+    grid-column: 1/-1;
+    padding-bottom: 18px;
+  }
+  .nexus-node {
+    position: static;
+    transform: none;
+    width: 100%;
+    padding: 13px 10px;
+    flex-direction: row;
+    text-align: left;
+    border: 1px solid var(--border);
+    background: color-mix(in oklch, var(--burgundy) 7%, transparent);
+  }
+  .nexus-node-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .nexus-node small {
+    max-width: 90px;
+    font-size: 8px;
+  }
+  .nexus-node strong {
+    font-size: 10px;
+  }
+  .nexus-node-icon svg {
+    width: 15px;
+  }
+  .nexus-hero-bottom {
+    align-items: start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .nexus-observatory .nexus-agent {
+    width: 100%;
+    display: block;
+    margin-right: 0;
+  }
+  .nexus-agent-heading > strong {
+    font-size: 11px;
+  }
+  .nexus-next-move {
+    padding: 24px 20px;
+  }
+  .nexus-next-move h2 {
+    font-size: 29px;
+  }
+  .nexus-opportunity-grid {
+    grid-template-columns: 1fr;
+  }
+  .nexus-empty-orbit {
+    align-items: start;
+    padding: 24px 20px;
+  }
+  .nexus-orbit-mark {
+    display: none;
+  }
+  .nexus-trajectory ol {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .nexus-trajectory li {
+    padding-left: 44px;
+    padding-bottom: 16px;
+  }
+  .nexus-trajectory li::before {
+    left: 13px;
+    top: 26px;
+    width: 1px;
+    height: calc(100% + 15px);
+  }
+  .nexus-step-dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .nexus-trajectory .nexus-text-link {
+    margin-top: 10px;
+  }
+  .nexus-activity {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .nexus-intro {
+    margin-bottom: 25px;
+  }
+  .nexus-hero-heading p {
+    line-height: 1.7;
+  }
+  .nexus-actions {
+    gap: 14px;
+  }
+  .nexus-hero-top .eyebrow {
+    font-size: 7px;
+  }
+  .nexus-verification {
+    font-size: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus-dashboard *,
+  .nexus-drawer {
+    animation: none !important;
+    transition: none !important;
+  }
+  .nexus-hero {
+    transform: none !important;
+  }
+  .nexus-node:hover .nexus-node-icon {
+    transform: none;
+  }
+}

@@ -3,12 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ArrowUpRight,
+  Bell,
   BriefcaseBusiness,
   CheckCheck,
   ChevronRight,
   FileText,
   LayoutDashboard,
   Menu,
+  Orbit,
   Settings2,
   ShieldCheck,
   Sparkles,
@@ -18,8 +20,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { usePanelLight } from "@/hooks/use-panel-light";
-import { healthQuery } from "@/services/api/queries";
-import { AscendraMark } from "@/components/careeros/AscendraMark";
+import { healthQuery, summaryQuery } from "@/services/api/queries";
 
 const navigation = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -38,6 +39,8 @@ export function WorkspaceLayout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
   const health = useQuery(healthQuery);
+  const summary = useQuery(summaryQuery);
+  const [notifications, setNotifications] = useState(false);
   const root = usePanelLight();
   const page = navigation.find((item) => item.to === pathname)?.label || "Workspace";
   return (
@@ -55,10 +58,8 @@ export function WorkspaceLayout() {
       <aside className={`career-sidebar ${open ? "is-open" : ""}`}>
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
-            <AscendraMark size="workspace" />
-            <span className="font-display text-2xl">
-              Ascendra<span className="text-accent">.</span>
-            </span>
+            <Orbit size={25} className="text-accent" aria-hidden="true" />
+            <span className="font-display text-2xl">Career Nexus</span>
           </Link>
           <button
             className="p-2 lg:hidden"
@@ -83,12 +84,12 @@ export function WorkspaceLayout() {
                   Career toolkit
                 </p>
               )}
-              {i === 7 && <div className="my-5 border-t border-border" />}
               <Link
                 to={item.to}
                 onClick={() => setOpen(false)}
                 className={`career-nav-link ${pathname === item.to ? "is-active" : ""}`}
                 aria-current={pathname === item.to ? "page" : undefined}
+                aria-label={item.label}
               >
                 <item.icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
@@ -146,12 +147,56 @@ export function WorkspaceLayout() {
               />
               {health.isPending ? "Connecting" : health.isError ? "Offline · retry" : "Connected"}
             </button>
-            <span
+            <div className="relative">
+              <button
+                className="nexus-notification-button"
+                onClick={() => setNotifications(!notifications)}
+                aria-label="Notifications"
+                aria-expanded={notifications}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setNotifications(false);
+                }}
+              >
+                <Bell size={16} />
+                {!!summary.data?.pending_approval_count && <i />}
+              </button>
+              {notifications && (
+                <div className="nexus-notifications">
+                  <strong>Your workspace updates</strong>
+                  <p>
+                    {summary.isPending
+                      ? "Loading workspace updates…"
+                      : summary.isError || summary.data?.pending_approval_count == null
+                        ? "Approval status is unavailable. Open applications to retry."
+                        : summary.data.pending_approval_count
+                          ? `${summary.data.pending_approval_count} application reviews are waiting.`
+                          : "No pending application approvals."}
+                  </p>
+                  <Link
+                    to="/applications"
+                    onClick={() => setNotifications(false)}
+                    className="nexus-text-link"
+                  >
+                    Review applications
+                    <ChevronRight size={12} />
+                  </Link>
+                  <button className="nexus-text-link mt-3" onClick={() => setNotifications(false)}>
+                    Dismiss
+                  </button>
+                </div>
+              )}
+            </div>
+            <Link
+              to="/profile"
               className="grid h-8 w-8 place-items-center rounded-full border border-accent/20 bg-primary/20 text-[11px] text-accent"
-              aria-label="Local student workspace"
+              aria-label="Open your profile"
             >
-              S
-            </span>
+              {summary.data?.candidate_name
+                ?.split(/\s+/)
+                .slice(0, 2)
+                .map((s) => s[0])
+                .join("") || "S"}
+            </Link>
           </div>
         </header>
         <main id="workspace-main" className="career-main" tabIndex={-1}>
@@ -159,7 +204,7 @@ export function WorkspaceLayout() {
         </main>
         <footer className="career-workspace-footer">
           <span>Built for the next step.</span>
-          <span>Ascendra · Phase 01</span>
+          <span>Career Nexus · Your next chapter</span>
         </footer>
       </div>
     </div>

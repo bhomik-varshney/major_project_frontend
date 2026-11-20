@@ -133,7 +133,75 @@ const json = (method: string, body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+async function streamObservatory(
+  signal: AbortSignal,
+  onSnapshot: (value: import("./observatory-types").ObservatorySnapshot) => void,
+  onOpen: () => void,
+) {
+  await ensureSession();
+  const response = await fetch(`${apiBaseUrl}/dashboard/events`, {
+    credentials: "include",
+    signal,
+    headers: { "X-Workspace-Client": "careeros-web", Accept: "text/event-stream" },
+  });
+  if (!response.ok || !response.body)
+    throw new ApiError("Agent stream unavailable.", response.status);
+  onOpen();
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (!signal.aborted) {
+      // Server keepalives arrive every two seconds, including when no agent
+      // changes. A stalled transport must not remain labelled live forever.
+      let watchdog: ReturnType<typeof setTimeout> | undefined;
+      const chunk = reader.read();
+      const stalled = new Promise<never>((_, reject) => {
+        watchdog = setTimeout(() => {
+          reject(new ApiError("Agent stream stopped responding."));
+          void reader.cancel().catch(() => undefined);
+        }, 12_000);
+      });
+      let result: ReadableStreamReadResult<Uint8Array>;
+      try {
+        result = await Promise.race([chunk, stalled]);
+      } finally {
+        clearTimeout(watchdog);
+      }
+      const { value, done } = result;
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true }).replaceAll("\r\n", "\n");
+      const frames = buffer.split("\n\n");
+      buffer = frames.pop() || "";
+      for (const frame of frames) {
+        const data = frame
+          .split("\n")
+          .filter((line) => line.startsWith("data:"))
+          .map((line) => line.slice(5).trim())
+          .join("\n");
+        if (data) {
+          const event = JSON.parse(data) as {
+            type: string;
+            snapshot: import("./observatory-types").ObservatorySnapshot;
+          };
+          if (event.type === "STATE_SNAPSHOT") onSnapshot(event.snapshot);
+        }
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+}
+
 export const api = {
+  streamObservatory,
+  observatory: (signal?: AbortSignal) =>
+    privateRequest<import("./observatory-types").ObservatorySnapshot>(
+      "/dashboard/observatory",
+      {},
+      signal,
+    ),
   tailoringReadiness: () => privateRequest<TailoringReadiness>("/resume-tailoring/readiness"),
   tailoredResumes: (application: string) =>
     privateRequest<TailoredResume[]>(

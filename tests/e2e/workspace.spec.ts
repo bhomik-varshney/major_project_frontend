@@ -47,7 +47,7 @@ test("public landing opens the real empty dashboard", async ({ page }) => {
   await expect(page).toHaveTitle(/Ascendra/);
   await page.getByRole("link", { name: "Enter Ascendra" }).first().click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("heading", { name: "Your next chapter starts here." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your career, connected." })).toBeVisible();
   await expect(page.getByText("A fresh start.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Check backend connection" })).toContainText(
     "Connected",
@@ -85,7 +85,7 @@ test("profile create, update, verify, and dashboard reflect durable changes", as
   await expect(page.getByRole("status")).toContainText("Your profile has been saved.");
   await expect(page.getByText("Current facts confirmed", { exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "Overview", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Welcome back, Aarav." })).toBeVisible();
+  await expect(page.getByText("Welcome back, Aarav.", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Profile 100% complete")).toBeVisible();
   await expect(page.getByText("Profile updated. Changes need a new review.")).toBeVisible();
 });
@@ -135,7 +135,7 @@ test("backend unavailable is an explicit recoverable error", async ({ page }) =>
   );
   await page.unroute("**/api/v1/**");
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("heading", { name: "Your next chapter starts here." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your career, connected." })).toBeVisible();
 });
 
 test("loading state is visible before summary arrives", async ({ page }) => {
@@ -150,13 +150,13 @@ test("loading state is visible before summary arrives", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByRole("status", { name: "Loading workspace" })).toBeVisible();
   release();
-  await expect(page.getByRole("heading", { name: "Your next chapter starts here." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your career, connected." })).toBeVisible();
 });
 
 test("mobile navigation and forms fit the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { name: "Your next chapter starts here." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your career, connected." })).toBeVisible();
   await page.screenshot({ path: "/private/tmp/careeros-dashboard-mobile.png", fullPage: true });
   await page.getByRole("button", { name: "Open navigation" }).click();
   await page.getByRole("link", { name: "My profile", exact: true }).click();

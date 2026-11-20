@@ -1,0 +1,135 @@
+{
+  "date": "2026-10-22",
+  "dashboard_url": "http://localhost:5173/dashboard",
+  "implementation": {
+    "existing_workflow_routes_preserved": true,
+    "matching_algorithm_changed": false,
+    "database_schema_changed": false,
+    "external_ai_calls_for_dashboard": false,
+    "backend_endpoints_added": [
+      "/api/v1/dashboard/observatory",
+      "/api/v1/dashboard/events"
+    ],
+    "observatory_sources": "Existing workflow records and existing application AG-UI event metadata",
+    "independent_career_orchestrator_run": "Not implemented in the underlying project; explicitly shown idle"
+  },
+  "backend": {
+    "initial_full_suite": {
+      "passed": 574,
+      "failed": 1,
+      "total": 575
+    },
+    "initial_failure": "Existing optional DOCX/LibreOffice rendering test could not produce pages inside the filesystem sandbox.",
+    "conversion_followup": {
+      "passed": 1,
+      "failed": 0,
+      "method": "Existing headless converter, unique temporary profiles, outside the sandbox; GUI not launched"
+    },
+    "final_observatory_suite": {
+      "passed": 14,
+      "failed": 0,
+      "includes_three_cases_added_after_full_suite": true
+    },
+    "distinct_cases_passed_across_full_suite_and_followup": 578,
+    "open_sse_connection_observed_saved_state_change": true,
+    "ownership_and_private_payload_exclusion_verified": true
+  },
+  "browser": {
+    "engine": "Chromium",
+    "isolated_full_regression_run": {
+      "passed": 70,
+      "failed": 4,
+      "total": 74
+    },
+    "failures_resolved": [
+      "Notification test clicked before client hydration; now waits for the loaded dashboard.",
+      "Existing cover-letter signature test required its missing synthetic PNG fixture; fixture supplied locally.",
+      "Two legacy document tests expected the reviewed-document skill count; restored this real count in the hero footer."
+    ],
+    "final_nexus_suite": {
+      "passed": 10,
+      "failed": 0,
+      "includes_one_case_added_after_full_suite": true
+    },
+    "legacy_followup": {
+      "passed": 3,
+      "failed": 0
+    },
+    "distinct_cases_passed_across_full_suite_and_followup": 75,
+    "coverage": [
+      "empty profile",
+      "saved confirmed facts",
+      "all six career node drawers",
+      "keyboard focus return",
+      "all existing navigation routes",
+      "notifications",
+      "reduced motion",
+      "all eight agent statuses",
+      "SSE state changes",
+      "disconnection and reconnection",
+      "populated match evidence",
+      "stale profile recommendations",
+      "existing document and application workflows"
+    ],
+    "responsive_widths_px": [
+      1440,
+      834,
+      390
+    ],
+    "horizontal_overflow": false,
+    "final_manual_browser_page_errors": [],
+    "final_observed_agent_count": 8,
+    "cover_letter_preview_state": "Waiting for approval"
+  },
+  "frontend": {
+    "typecheck": "passed",
+    "lint": {
+      "errors": 0,
+      "existing_fast_refresh_warnings": 10
+    },
+    "production_build": "passed"
+  },
+  "screenshots": {
+    "location": "/private/tmp/career-nexus",
+    "files": [
+      "desktop-final.png",
+      "tablet-final.png",
+      "mobile-final.png",
+      "match-drawer-final.png"
+    ],
+    "private_workspace_screenshots_committed": false
+  },
+  "limitations": [
+    "Search and ranking share a matching run; the observatory reflects actual stages rather than independent background agents.",
+    "Some workflows expose persisted stage transitions rather than granular AG-UI events; provenance is displayed.",
+    "Progress percentages are absent unless source events contain completed and total.",
+    "Application trajectory details use the existing paginated application list.",
+    "Existing match calibration remains experimental."
+  ],
+  "api_smoke": [
+    {
+      "path": "/health",
+      "status": 200,
+      "elapsed_ms": 4,
+      "response_received": true
+    },
+    {
+      "path": "/dashboard/summary",
+      "status": 200,
+      "elapsed_ms": 25,
+      "response_received": true
+    },
+    {
+      "path": "/dashboard/observatory",
+      "status": 200,
+      "elapsed_ms": 14,
+      "response_received": true
+    },
+    {
+      "path": "/dashboard/events?follow=false",
+      "status": 200,
+      "elapsed_ms": 13,
+      "response_received": true
+    }
+  ]
+}

@@ -18,6 +18,8 @@ export function usePanelLight() {
       frame = 0;
       previous?.style.removeProperty("--panel-x");
       previous?.style.removeProperty("--panel-y");
+      previous?.style.removeProperty("--tilt-x");
+      previous?.style.removeProperty("--tilt-y");
       previous = null;
     };
     const move = (event: PointerEvent) => {
@@ -37,6 +39,10 @@ export function usePanelLight() {
           frame = 0;
           panel?.style.setProperty("--panel-x", `${x}px`);
           panel?.style.setProperty("--panel-y", `${y}px`);
+          if (panel?.classList.contains("nexus-hero")) {
+            panel.style.setProperty("--tilt-x", `${(y / rect.height - 0.5) * -1.2}deg`);
+            panel.style.setProperty("--tilt-y", `${(x / rect.width - 0.5) * 1.2}deg`);
+          }
         });
     };
     root.addEventListener("pointermove", move, { passive: true });
