@@ -18,6 +18,7 @@ import { Route as StudentDashboardRouteImport } from './routes/_student.dashboar
 import { Route as StudentDocumentsRouteImport } from './routes/_student.documents'
 import { Route as StudentJobsRouteImport } from './routes/_student.jobs'
 import { Route as StudentMatchesRouteImport } from './routes/_student.matches'
+import { Route as StudentOpportunitiesRouteImport } from './routes/_student.opportunities'
 import { Route as StudentProfileRouteImport } from './routes/_student.profile'
 import { Route as StudentResumeTailoringRouteImport } from './routes/_student.resume-tailoring'
 import { Route as StudentSettingsRouteImport } from './routes/_student.settings'
@@ -67,6 +68,11 @@ const StudentMatchesRoute = StudentMatchesRouteImport.update({
   path: '/matches',
   getParentRoute: () => StudentRoute,
 } as any)
+const StudentOpportunitiesRoute = StudentOpportunitiesRouteImport.update({
+  id: '/opportunities',
+  path: '/opportunities',
+  getParentRoute: () => StudentRoute,
+} as any)
 const StudentProfileRoute = StudentProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/documents': typeof StudentDocumentsRoute
   '/jobs': typeof StudentJobsRoute
   '/matches': typeof StudentMatchesRoute
+  '/opportunities': typeof StudentOpportunitiesRoute
   '/profile': typeof StudentProfileRoute
   '/resume-tailoring': typeof StudentResumeTailoringRoute
   '/settings': typeof StudentSettingsRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/documents': typeof StudentDocumentsRoute
   '/jobs': typeof StudentJobsRoute
   '/matches': typeof StudentMatchesRoute
+  '/opportunities': typeof StudentOpportunitiesRoute
   '/profile': typeof StudentProfileRoute
   '/resume-tailoring': typeof StudentResumeTailoringRoute
   '/settings': typeof StudentSettingsRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/_student/documents': typeof StudentDocumentsRoute
   '/_student/jobs': typeof StudentJobsRoute
   '/_student/matches': typeof StudentMatchesRoute
+  '/_student/opportunities': typeof StudentOpportunitiesRoute
   '/_student/profile': typeof StudentProfileRoute
   '/_student/resume-tailoring': typeof StudentResumeTailoringRoute
   '/_student/settings': typeof StudentSettingsRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/documents'
     | '/jobs'
     | '/matches'
+    | '/opportunities'
     | '/profile'
     | '/resume-tailoring'
     | '/settings'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/documents'
     | '/jobs'
     | '/matches'
+    | '/opportunities'
     | '/profile'
     | '/resume-tailoring'
     | '/settings'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/_student/documents'
     | '/_student/jobs'
     | '/_student/matches'
+    | '/_student/opportunities'
     | '/_student/profile'
     | '/_student/resume-tailoring'
     | '/_student/settings'
@@ -249,6 +261,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentMatchesRouteImport
       parentRoute: typeof StudentRoute
     }
+    '/_student/opportunities': {
+      id: '/_student/opportunities'
+      path: '/opportunities'
+      fullPath: '/opportunities'
+      preLoaderRoute: typeof StudentOpportunitiesRouteImport
+      parentRoute: typeof StudentRoute
+    }
     '/_student/profile': {
       id: '/_student/profile'
       path: '/profile'
@@ -287,6 +306,7 @@ interface StudentRouteChildren {
   StudentDocumentsRoute: typeof StudentDocumentsRoute
   StudentJobsRoute: typeof StudentJobsRoute
   StudentMatchesRoute: typeof StudentMatchesRoute
+  StudentOpportunitiesRoute: typeof StudentOpportunitiesRoute
   StudentProfileRoute: typeof StudentProfileRoute
   StudentResumeTailoringRoute: typeof StudentResumeTailoringRoute
   StudentSettingsRoute: typeof StudentSettingsRoute
@@ -300,6 +320,7 @@ const StudentRouteChildren: StudentRouteChildren = {
   StudentDocumentsRoute: StudentDocumentsRoute,
   StudentJobsRoute: StudentJobsRoute,
   StudentMatchesRoute: StudentMatchesRoute,
+  StudentOpportunitiesRoute: StudentOpportunitiesRoute,
   StudentProfileRoute: StudentProfileRoute,
   StudentResumeTailoringRoute: StudentResumeTailoringRoute,
   StudentSettingsRoute: StudentSettingsRoute,

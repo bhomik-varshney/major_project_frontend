@@ -86,6 +86,11 @@ export function CoverLettersPage({ application: initialApplication }: { applicat
     queryKey: ["cover-applications", applicationPage],
     queryFn: () => api.applications(applicationPage),
   });
+  // Open the most recently updated application when none was chosen.
+  const firstApplication = apps.data?.items[0]?.id;
+  useEffect(() => {
+    if (!application && firstApplication) setApplication(firstApplication);
+  }, [application, firstApplication]);
   const app = useQuery({
     queryKey: ["cover-application", application],
     queryFn: () => api.application(application),
@@ -406,8 +411,7 @@ export function CoverLettersPage({ application: initialApplication }: { applicat
       <Panel>
         <h2 className="font-display text-2xl">Your signature</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Upload your own signature, approve it for this document, and check its placement in the
-          PDF preview. No signature is generated.
+          Use your own uploaded signature, or a typed name only.
         </p>
         <label className="mt-4 flex gap-3 text-sm">
           <input

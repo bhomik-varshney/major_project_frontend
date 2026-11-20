@@ -15,6 +15,8 @@ import type { Profile, Summary } from "@/services/api/types";
 import { Panel } from "../shared";
 import { ContextPopover } from "./ContextPopover";
 
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
 type Dimension = {
   id: string;
   label: string;
@@ -83,7 +85,7 @@ export function CareerNexusHero({
     {
       id: "experience",
       label: "Experience",
-      value: profile ? `${profile.experience.length} experiences` : "Not available yet",
+      value: profile ? plural(profile.experience.length, "experience") : "Not available yet",
       icon: BriefcaseBusiness,
       to: "/profile",
       empty: "Add your internships and work experience.",
@@ -111,13 +113,13 @@ export function CareerNexusHero({
       empty: "Prepare and track applications from your selected opportunities.",
       items: Object.entries(summary.application_status_summary || {}).map(([state, count]) => ({
         title: state.replaceAll("_", " "),
-        detail: `${count} applications`,
+        detail: plural(count, "application"),
       })),
     },
     {
       id: "education",
       label: "Education",
-      value: profile ? `${profile.education.length} records` : "Not available yet",
+      value: profile ? plural(profile.education.length, "record") : "Not available yet",
       icon: GraduationCap,
       to: "/profile",
       empty: "Add your education to complete the picture.",
@@ -129,7 +131,7 @@ export function CareerNexusHero({
     {
       id: "projects",
       label: "Projects",
-      value: profile ? `${profile.projects.length} projects` : "Not available yet",
+      value: profile ? plural(profile.projects.length, "project") : "Not available yet",
       icon: Layers3,
       to: "/profile",
       empty: "Add a project that shows what you can do.",
@@ -157,9 +159,6 @@ export function CareerNexusHero({
               {profile?.preferred_roles.join(" · ") || "Your direction starts with your profile."}
             </p>
           </div>
-          <span className="nexus-edition">
-            CAREER IDENTITY <span>01 / NEXUS</span>
-          </span>
         </div>
         <div className="nexus-constellation" aria-label="Connected career dimensions">
           <svg
@@ -179,12 +178,16 @@ export function CareerNexusHero({
                 [90, 275],
                 [90, 118],
               ] as [number, number][]
-            ).map(([x, y], i) => (
-              <g key={i}>
-                <path d={`M300 195 L${x} ${y}`} />
-                <circle cx={(300 + x) / 2} cy={(195 + y) / 2} r="2" />
-              </g>
-            ))}
+            ).map(([x, y], i) =>
+              // Vertical spokes would cross the stacked node and centre labels.
+              x === 300 ? null : (
+                <g key={i}>
+                  {/* Spokes start outside the centre label so they never cross its text. */}
+                  <path d={`M${300 + (x - 300) * 0.46} ${195 + (y - 195) * 0.46} L${x} ${y}`} />
+                  <circle cx={300 + (x - 300) * 0.72} cy={195 + (y - 195) * 0.72} r="2" />
+                </g>
+              ),
+            )}
           </svg>
           <Link
             to="/profile"
@@ -197,7 +200,6 @@ export function CareerNexusHero({
             </span>
             <strong>{summary.candidate_name?.split(" ")[0] || "You"}</strong>
             <span>{summary.profile_completion}% profile complete</span>
-            <small>At the centre of it all</small>
           </Link>
           {dimensions.map((node, index) => (
             <NexusNode key={node.id} node={node} index={index} onSelect={() => setSelected(node)} />

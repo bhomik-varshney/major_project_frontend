@@ -7,10 +7,10 @@ import {
   BriefcaseBusiness,
   CheckCheck,
   ChevronRight,
+  Compass,
   FileText,
   LayoutDashboard,
   Menu,
-  Orbit,
   Settings2,
   ShieldCheck,
   Sparkles,
@@ -20,19 +20,21 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { usePanelLight } from "@/hooks/use-panel-light";
+import { AscendraMark } from "@/components/careeros/AscendraMark";
 import { healthQuery, summaryQuery } from "@/services/api/queries";
 
 const navigation = [
-  { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { to: "/profile", label: "My profile", icon: UserRound },
-  { to: "/documents", label: "Documents", icon: FileText },
-  { to: "/jobs", label: "Opportunities", icon: BriefcaseBusiness },
-  { to: "/matches", label: "My matches", icon: Target },
-  { to: "/skill-gaps", label: "Skill gaps", icon: Sparkles },
-  { to: "/applications", label: "Applications", icon: CheckCheck },
-  { to: "/cover-letters", label: "Cover letters", icon: FileText },
-  { to: "/resume-tailoring", label: "Resume tailoring", icon: FileText },
-  { to: "/settings", label: "Workspace settings", icon: Settings2 },
+  { to: "/dashboard", label: "Overview", icon: LayoutDashboard, group: "Your space" },
+  { to: "/profile", label: "My profile", icon: UserRound, group: "Your space" },
+  { to: "/documents", label: "Documents", icon: FileText, group: "Your space" },
+  { to: "/opportunities", label: "Job workspace", icon: Compass, group: "Your workflow" },
+  { to: "/applications", label: "Applications", icon: CheckCheck, group: "Your workflow" },
+  { to: "/jobs", label: "Opportunities", icon: BriefcaseBusiness, group: "Tools" },
+  { to: "/matches", label: "My matches", icon: Target, group: "Tools" },
+  { to: "/skill-gaps", label: "Skill gaps", icon: Sparkles, group: "Tools" },
+  { to: "/cover-letters", label: "Cover letters", icon: FileText, group: "Tools" },
+  { to: "/resume-tailoring", label: "Resume tailoring", icon: FileText, group: "Tools" },
+  { to: "/settings", label: "Workspace settings", icon: Settings2, group: "Tools" },
 ] as const;
 
 export function WorkspaceLayout() {
@@ -58,8 +60,8 @@ export function WorkspaceLayout() {
       <aside className={`career-sidebar ${open ? "is-open" : ""}`}>
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
-            <Orbit size={25} className="text-accent" aria-hidden="true" />
-            <span className="font-display text-2xl">Career Nexus</span>
+            <AscendraMark size="workspace" />
+            <span className="font-display text-2xl tracking-tight">Ascendra</span>
           </Link>
           <button
             className="p-2 lg:hidden"
@@ -71,17 +73,16 @@ export function WorkspaceLayout() {
         </div>
         <div className="mb-8 mt-9 rounded-xl border border-border bg-secondary/50 p-3.5">
           <p className="text-xs font-medium">Student workspace</p>
-          <p className="mt-1 text-[11px] text-muted-foreground">Your career, taking shape.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Your career, taking shape.</p>
         </div>
-        <p className="mb-3 px-3 text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-          Your space
-        </p>
         <nav aria-label="Student workspace" className="flex-1 space-y-1">
           {navigation.map((item, i) => (
             <div key={item.to}>
-              {i === 3 && (
-                <p className="mb-3 mt-7 px-3 text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-                  Career toolkit
+              {item.group !== navigation[i - 1]?.group && (
+                <p
+                  className={`mb-3 px-3 text-[11px] uppercase tracking-[0.2em] text-muted-foreground ${i ? "mt-7" : ""}`}
+                >
+                  {item.group}
                 </p>
               )}
               <Link
@@ -94,10 +95,10 @@ export function WorkspaceLayout() {
                 <item.icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
                 {item.to === "/jobs" && (
-                  <span className="ml-auto text-[9px] text-accent">Demo</span>
+                  <span className="ml-auto text-[11px] text-accent">Demo</span>
                 )}
                 {"planned" in item && (
-                  <span className="ml-auto text-[9px] text-muted-foreground/75">Soon</span>
+                  <span className="ml-auto text-[11px] text-muted-foreground/75">Soon</span>
                 )}
                 {pathname === item.to && <ChevronRight className="ml-auto h-3 w-3" />}
               </Link>
@@ -107,7 +108,7 @@ export function WorkspaceLayout() {
         <div className="mt-8 rounded-xl border border-accent/15 bg-primary/10 p-4">
           <ShieldCheck className="h-4 w-4 text-accent" />
           <p className="mt-3 text-xs">Your facts. Your decisions.</p>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             Review your profile before it powers your next move.
           </p>
         </div>
@@ -133,7 +134,7 @@ export function WorkspaceLayout() {
             <span className="text-xs">{page}</span>
           </div>
           <div className="flex items-center gap-4">
-            <span className="hidden text-[10px] text-muted-foreground md:block">
+            <span className="hidden text-xs text-muted-foreground md:block">
               Local browser session
             </span>
             <button
@@ -204,7 +205,7 @@ export function WorkspaceLayout() {
         </main>
         <footer className="career-workspace-footer">
           <span>Built for the next step.</span>
-          <span>Career Nexus · Your next chapter</span>
+          <span>Ascendra · Your next chapter</span>
         </footer>
       </div>
     </div>

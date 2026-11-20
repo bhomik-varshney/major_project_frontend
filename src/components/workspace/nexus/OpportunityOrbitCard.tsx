@@ -42,18 +42,22 @@ export function OpportunityOrbitCard({ match, runId }: { match: RankedMatch; run
               .join(", ")}`
           : "No missing required skills recorded."}
       </p>
-      <div className="nexus-opportunity-source">Source: {match.job.source} · Synthetic listing</div>
+      <div className="nexus-opportunity-source">
+        {match.job.source === "seeded_mock"
+          ? "Synthetic demo listing · not a live vacancy"
+          : `Source: ${match.job.source} · Synthetic listing`}
+      </div>
       <div className="nexus-opportunity-actions">
         <button className="nexus-text-link" onClick={() => setOpen(true)} aria-haspopup="dialog">
           Why this match?
           <Plus size={13} />
         </button>
         <Link
-          to="/applications"
+          to="/opportunities"
           search={{ job: match.job.id, run: runId }}
           className="nexus-text-link"
         >
-          Prepare application
+          Work on this job
           <ArrowRight size={13} />
         </Link>
       </div>

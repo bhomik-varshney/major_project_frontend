@@ -94,9 +94,10 @@ function SkillChips({
   skills: SkillMapping[];
   gap?: boolean;
 }) {
+  if (!skills.length) return null;
   return (
     <div>
-      <p className="mb-2 text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="mb-2 text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
       <div className="flex flex-wrap gap-1.5">
         {skills.length ? (
           skills.map((s) => (
@@ -106,7 +107,7 @@ function SkillChips({
                 s.reason ||
                 s.candidate_evidence?.map((e) => `${e.original} (${e.source_path})`).join(", ")
               }
-              className={`rounded-full border px-2.5 py-1 text-[10px] ${gap ? "border-amber-400/25 text-amber-300" : "border-accent/25 bg-accent/5 text-accent"}`}
+              className={`rounded-full border px-2.5 py-1 text-xs ${gap ? "border-amber-400/25 text-amber-300" : "border-accent/25 bg-accent/5 text-accent"}`}
             >
               {s.original}
             </span>
@@ -145,8 +146,8 @@ function MatchCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap gap-2">
             <span className="career-pill">#{row.rank}</span>
-            <span className="career-pill">Seeded / mock</span>
             <span className="career-pill">{human(job.employment_type)}</span>
+            <span className="career-pill">Synthetic listing</span>
           </div>
           <h2 className="mt-4 font-display text-2xl">{job.title}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -164,7 +165,7 @@ function MatchCard({
               {row.match_percentage == null ? "/100" : "%"}
             </span>
           </p>
-          <p className="mt-1 text-[10px] text-muted-foreground">
+          <p className="mt-1 text-[11px] text-muted-foreground">
             {row.match_percentage == null ? "Hybrid match" : "Experimental match estimate"}
           </p>
           <p className="mt-2 text-xs">
@@ -182,28 +183,8 @@ function MatchCard({
           <Bookmark className="h-4 w-4" fill={saved ? "currentColor" : "none"} />
         </button>
       </div>
-      {row.match_percentage != null && (
-        <p className="mt-4 text-[10px] leading-relaxed text-muted-foreground">
-          Calibrated on synthetic relevance examples. Review requirements and location; this
-          estimate is not a hiring probability.
-        </p>
-      )}
-      <Link
-        to="/skill-gaps"
-        search={{ job: job.id, run: runId }}
-        className="mt-4 inline-flex items-center gap-2 text-xs text-accent"
-      >
-        Analyse skill gaps for this job <ArrowRight className="h-3 w-3" />
-      </Link>
-      <Link
-        to="/applications"
-        search={{ job: job.id, run: runId }}
-        className="ml-5 mt-4 inline-flex items-center gap-2 text-xs text-accent"
-      >
-        Prepare application for this job <ArrowRight className="h-3 w-3" />
-      </Link>
       {row.filter_evidence && (
-        <div className="mt-3 space-y-1 text-[11px] text-muted-foreground">
+        <div className="mt-3 space-y-1 text-xs text-muted-foreground">
           {Object.entries(row.filter_evidence)
             .filter(([, e]) => e.relation !== "not_requested")
             .map(([key, e]) => (
@@ -214,189 +195,205 @@ function MatchCard({
         </div>
       )}
       {row.retrieval?.method_ranks && Object.keys(row.retrieval.method_ranks).length === 0 && (
-        <p className="mt-3 text-[11px] text-amber-300">
+        <p className="mt-3 text-xs text-amber-300">
           No positive retrieval signal. Included for complete review of this small filtered pool;
           suitability is unestablished.
         </p>
       )}
-      <p className="my-5 text-sm leading-relaxed text-muted-foreground">{row.explanation}</p>
+      <p className="my-4 text-sm leading-relaxed text-muted-foreground">{row.explanation}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <SkillChips label="Matched required skills" skills={row.matched_required} />
         <SkillChips label="Required · no confirmed evidence" skills={row.missing_required} gap />
         <SkillChips label="Matched preferred skills" skills={row.matched_preferred} />
         <SkillChips label="Preferred · no confirmed evidence" skills={row.missing_preferred} gap />
       </div>
-      {!!row.transferable_skills.length && (
-        <div className="mt-4">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Transferable foundations · requirements still need evidence
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {row.transferable_skills.map((skill, i) => (
-              <span key={i} className="career-pill" title={skill.reason}>
-                {skill.candidate_skill} → {skill.job_skill}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-      {row.retrieval?.method_ranks && (
-        <p className="mt-4 text-[10px] text-muted-foreground">
-          Retrieved by {Object.keys(row.retrieval.method_ranks).map(human).join(" · ")}. Location:{" "}
-          {human(row.components["location"]?.state || "unknown")}.
-        </p>
-      )}
-      <details className="mt-5 border-t border-border pt-4">
-        <summary className="cursor-pointer text-xs text-accent">
-          Why this match · evidence and considerations
-        </summary>
-        <p className="mt-3 text-[11px] text-muted-foreground">
-          Method: {human(row.explanation_method)}. A match score is a comparison heuristic, not a
-          hiring probability.
-        </p>
-        <ul className="mt-4 space-y-3">
-          {row.reasons.map((r) => (
-            <li key={r.id} className="text-xs leading-relaxed">
-              <p>{r.text}</p>
-              {r.evidence.length > 0 && (
-                <details className="mt-1">
-                  <summary className="cursor-pointer text-[10px] text-muted-foreground">
-                    Source evidence
-                  </summary>
-                  <SourceData value={r.evidence} />
-                </details>
-              )}
-            </li>
-          ))}
-        </ul>
-        {row.transferable_skills.length > 0 && (
-          <p className="mt-3 text-[11px] text-muted-foreground">
-            Transferable skills do not count as matched requirements.
-          </p>
-        )}
-      </details>
-      <details className="mt-4 border-t border-border pt-4">
-        <summary className="cursor-pointer text-xs text-accent">Score breakdown</summary>
-        {row.method_scores && (
-          <div
-            className="mt-4 grid gap-2 text-[11px] sm:grid-cols-2"
-            aria-label="Independent retrieval scores"
-          >
-            {Object.entries(row.method_scores).map(([name, score]) => (
-              <p key={name}>
-                {human(name)}: {score == null ? "Unavailable / not scored" : score.toFixed(2)}
-                {name === "bm25_raw" ? " raw retrieval units" : " /100"}
-              </p>
-            ))}
-          </div>
-        )}
-        <div className="mt-4 space-y-4">
-          {Object.entries(row.components).map(([key, c]) => (
-            <div key={key}>
-              <div className="flex flex-wrap justify-between gap-2 text-xs">
-                <span>{human(key)}</span>
-                <span>
-                  {c.score === null
-                    ? "Unknown / not scored"
-                    : `${c.score.toFixed(1)} · ${(c.effective_weight * 100).toFixed(1)}% weight → ${c.contribution.toFixed(2)} points`}
-                </span>
-              </div>
-              <div className="my-1.5 h-1.5 rounded-full bg-secondary">
-                <div
-                  className="h-full rounded-full bg-accent/70"
-                  style={{ width: `${c.score ?? 0}%` }}
-                />
-              </div>
-              <p className="text-[10px] leading-relaxed text-muted-foreground">
-                {human(c.state)} · {c.reason}
-              </p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-5 rounded-lg border border-accent/20 p-4 text-xs leading-relaxed">
-          <p>
-            Weighted sum {row.calculation.weighted_sum.toFixed(2)} − required-skill penalty{" "}
-            {row.calculation.critical_skill_penalty.toFixed(2)}
-          </p>
-          <p className="mt-2">
-            Evidence coverage {(row.calculation.available_weight * 100).toFixed(1)}% · uncertainty
-            ceiling {row.calculation.uncertainty_ceiling.toFixed(2)}
-          </p>
-          <p className="mt-2">
-            Final = max(0, min(100, ceiling, weighted sum − penalty)) ={" "}
-            <strong>{row.hybrid_score.toFixed(2)}</strong>
-          </p>
-          <p className="mt-2 text-muted-foreground">
-            Unknown components are excluded and known weights are normalized. Limited evidence caps
-            the final score.
-          </p>
-        </div>
-        {row.calibration && (
-          <details className="mt-4 text-xs">
-            <summary className="cursor-pointer text-accent">
-              How the displayed percentage is calibrated
-            </summary>
-            <p className="mt-3 leading-relaxed text-muted-foreground">
-              {row.calibration.interpretation || "Calibration unavailable for this saved run."}{" "}
-              Minimum-score filters use the raw hybrid score. Equal calibrated estimates keep their
-              raw ranking.
+      <div className="match-actions">
+        <Link
+          to="/opportunities"
+          search={{ job: job.id, run: runId }}
+          className="match-action is-primary"
+        >
+          Work on this job <ArrowRight className="h-3 w-3" />
+        </Link>
+        <Link to="/skill-gaps" search={{ job: job.id, run: runId }} className="match-action">
+          Analyse skill gaps for this job
+        </Link>
+        <Link to="/applications" search={{ job: job.id, run: runId }} className="match-action">
+          Prepare application for this job
+        </Link>
+      </div>
+      <div className="match-disclosures">
+        <details className="match-disclosure">
+          <summary>Why this match · evidence and considerations</summary>
+          {row.match_percentage != null && (
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+              The percentage is calibrated on synthetic relevance examples. Review requirements and
+              location; it is not a hiring probability.
             </p>
-            <SourceData value={row.calibration} />
-          </details>
-        )}
-      </details>
-      <details className="mt-4 border-t border-border pt-4">
-        <summary className="cursor-pointer text-xs text-accent">Job details</summary>
-        <p className="mt-4 text-xs leading-relaxed">{job.description}</p>
-        <ul className="mt-3 list-inside list-disc space-y-1 text-xs text-muted-foreground">
-          {job.responsibilities.map((r, i) => (
-            <li key={i}>{r}</li>
-          ))}
-        </ul>
-        <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
-          <div>
-            <dt className="text-muted-foreground">Education</dt>
-            <dd className="mt-1">{job.education_requirements.join("; ") || "Not specified"}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Experience</dt>
-            <dd className="mt-1">
-              {human(job.experience_level)} · {job.experience_years_min}–{job.experience_years_max}{" "}
-              years
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Demonstration dates</dt>
-            <dd className="mt-1">
-              Posted {job.posted_date} · closes {job.closing_date || "not specified"}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Other requirements</dt>
-            <dd className="mt-1">{job.language_requirements.join("; ") || "Not specified"}</dd>
-          </div>
-        </dl>
-        <p className="mt-4 text-[11px] text-muted-foreground">
-          This is synthetic project data. Application links are inactive placeholders.
-        </p>
-      </details>
-      <details
-        className="mt-4 border-t border-border pt-4"
-        onToggle={(e) => setAuditOpen(e.currentTarget.open)}
-      >
-        <summary className="cursor-pointer text-xs text-accent">
-          Inspect normalized job and skill mappings
-        </summary>
-        {detail.isPending ? (
-          <p role="status" className="mt-3 text-xs">
-            Loading source details…
+          )}
+          {!!row.transferable_skills.length && (
+            <div className="mt-3">
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                Transferable foundations · requirements still need evidence
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {row.transferable_skills.map((skill, i) => (
+                  <span key={i} className="career-pill" title={skill.reason}>
+                    {skill.candidate_skill} → {skill.job_skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          {row.retrieval?.method_ranks && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Retrieved by {Object.keys(row.retrieval.method_ranks).map(human).join(" · ")}.
+              Location: {human(row.components["location"]?.state || "unknown")}.
+            </p>
+          )}
+          <p className="mt-3 text-xs text-muted-foreground">
+            Method: {human(row.explanation_method)}. A match score is a comparison heuristic, not a
+            hiring probability.
           </p>
-        ) : detail.isError ? (
-          <ErrorNotice error={detail.error} retry={() => void detail.refetch()} />
-        ) : (
-          <SourceData value={detail.data.normalized_job} />
-        )}
-      </details>
+          <ul className="mt-4 space-y-3">
+            {row.reasons.map((r) => (
+              <li key={r.id} className="text-xs leading-relaxed">
+                <p>{r.text}</p>
+                {r.evidence.length > 0 && (
+                  <details className="mt-1">
+                    <summary className="cursor-pointer text-[10px] text-muted-foreground">
+                      Source evidence
+                    </summary>
+                    <SourceData value={r.evidence} />
+                  </details>
+                )}
+              </li>
+            ))}
+          </ul>
+          {row.transferable_skills.length > 0 && (
+            <p className="mt-3 text-[11px] text-muted-foreground">
+              Transferable skills do not count as matched requirements.
+            </p>
+          )}
+        </details>
+        <details className="match-disclosure">
+          <summary>Score breakdown</summary>
+          {row.method_scores && (
+            <div
+              className="mt-4 grid gap-2 text-[11px] sm:grid-cols-2"
+              aria-label="Independent retrieval scores"
+            >
+              {Object.entries(row.method_scores).map(([name, score]) => (
+                <p key={name}>
+                  {human(name)}: {score == null ? "Unavailable / not scored" : score.toFixed(2)}
+                  {name === "bm25_raw" ? " raw retrieval units" : " /100"}
+                </p>
+              ))}
+            </div>
+          )}
+          <div className="mt-4 space-y-4">
+            {Object.entries(row.components).map(([key, c]) => (
+              <div key={key}>
+                <div className="flex flex-wrap justify-between gap-2 text-xs">
+                  <span>{human(key)}</span>
+                  <span>
+                    {c.score === null
+                      ? "Unknown / not scored"
+                      : `${c.score.toFixed(1)} · ${(c.effective_weight * 100).toFixed(1)}% weight → ${c.contribution.toFixed(2)} points`}
+                  </span>
+                </div>
+                <div className="my-1.5 h-1.5 rounded-full bg-secondary">
+                  <div
+                    className="h-full rounded-full bg-accent/70"
+                    style={{ width: `${c.score ?? 0}%` }}
+                  />
+                </div>
+                <p className="text-[10px] leading-relaxed text-muted-foreground">
+                  {human(c.state)} · {c.reason}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 rounded-lg border border-accent/20 p-4 text-xs leading-relaxed">
+            <p>
+              Weighted sum {row.calculation.weighted_sum.toFixed(2)} − required-skill penalty{" "}
+              {row.calculation.critical_skill_penalty.toFixed(2)}
+            </p>
+            <p className="mt-2">
+              Evidence coverage {(row.calculation.available_weight * 100).toFixed(1)}% · uncertainty
+              ceiling {row.calculation.uncertainty_ceiling.toFixed(2)}
+            </p>
+            <p className="mt-2">
+              Final = max(0, min(100, ceiling, weighted sum − penalty)) ={" "}
+              <strong>{row.hybrid_score.toFixed(2)}</strong>
+            </p>
+            <p className="mt-2 text-muted-foreground">
+              Unknown components are excluded and known weights are normalized. Limited evidence
+              caps the final score.
+            </p>
+          </div>
+          {row.calibration && (
+            <details className="mt-4 text-xs">
+              <summary className="cursor-pointer text-accent">
+                How the displayed percentage is calibrated
+              </summary>
+              <p className="mt-3 leading-relaxed text-muted-foreground">
+                {row.calibration.interpretation || "Calibration unavailable for this saved run."}{" "}
+                Minimum-score filters use the raw hybrid score. Equal calibrated estimates keep
+                their raw ranking.
+              </p>
+              <SourceData value={row.calibration} />
+            </details>
+          )}
+        </details>
+        <details className="match-disclosure">
+          <summary>Job details</summary>
+          <p className="mt-4 text-xs leading-relaxed">{job.description}</p>
+          <ul className="mt-3 list-inside list-disc space-y-1 text-xs text-muted-foreground">
+            {job.responsibilities.map((r, i) => (
+              <li key={i}>{r}</li>
+            ))}
+          </ul>
+          <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
+            <div>
+              <dt className="text-muted-foreground">Education</dt>
+              <dd className="mt-1">{job.education_requirements.join("; ") || "Not specified"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Experience</dt>
+              <dd className="mt-1">
+                {human(job.experience_level)} · {job.experience_years_min}–
+                {job.experience_years_max} years
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Demonstration dates</dt>
+              <dd className="mt-1">
+                Posted {job.posted_date} · closes {job.closing_date || "not specified"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Other requirements</dt>
+              <dd className="mt-1">{job.language_requirements.join("; ") || "Not specified"}</dd>
+            </div>
+          </dl>
+          <p className="mt-4 text-[11px] text-muted-foreground">
+            This is synthetic project data. Application links are inactive placeholders.
+          </p>
+        </details>
+        <details className="match-disclosure" onToggle={(e) => setAuditOpen(e.currentTarget.open)}>
+          <summary>Inspect normalized job and skill mappings</summary>
+          {detail.isPending ? (
+            <p role="status" className="mt-3 text-xs">
+              Loading source details…
+            </p>
+          ) : detail.isError ? (
+            <ErrorNotice error={detail.error} retry={() => void detail.refetch()} />
+          ) : (
+            <SourceData value={detail.data.normalized_job} />
+          )}
+        </details>
+      </div>
     </article>
   );
 }
@@ -646,7 +643,7 @@ export function MatchesPage() {
       ) : readiness.isError ? (
         <ErrorNotice error={readiness.error} retry={() => void readiness.refetch()} />
       ) : (
-        <Panel className="mb-5">
+        <Panel className="mb-5 !py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-sm">
               <Check className="h-4 w-4 text-accent" />
@@ -666,21 +663,28 @@ export function MatchesPage() {
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             {readiness.data.message}
           </p>
-          {readiness.data.confirmed_fields.length > 0 && (
-            <p className="mt-3 text-[11px]">
-              Using: {readiness.data.confirmed_fields.map(human).join(", ")}.
-            </p>
-          )}
-          {readiness.data.missing_fields.length > 0 && (
-            <p className="mt-2 text-[11px] text-muted-foreground">
-              Not established: {readiness.data.missing_fields.map(human).join(", ")}.
-            </p>
-          )}
-          {readiness.data.excluded_unconfirmed_fields.length > 0 && (
-            <p className="mt-2 text-[11px] text-amber-300">
-              Unconfirmed fields excluded:{" "}
-              {readiness.data.excluded_unconfirmed_fields.map(human).join(", ")}.
-            </p>
+          {(readiness.data.confirmed_fields.length > 0 ||
+            readiness.data.missing_fields.length > 0 ||
+            readiness.data.excluded_unconfirmed_fields.length > 0) && (
+            <details className="mt-3 text-xs">
+              <summary className="cursor-pointer text-accent">Which profile facts are used</summary>
+              {readiness.data.confirmed_fields.length > 0 && (
+                <p className="mt-2 text-xs">
+                  Using: {readiness.data.confirmed_fields.map(human).join(", ")}.
+                </p>
+              )}
+              {readiness.data.missing_fields.length > 0 && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Not established: {readiness.data.missing_fields.map(human).join(", ")}.
+                </p>
+              )}
+              {readiness.data.excluded_unconfirmed_fields.length > 0 && (
+                <p className="mt-2 text-xs text-amber-300">
+                  Unconfirmed fields excluded:{" "}
+                  {readiness.data.excluded_unconfirmed_fields.map(human).join(", ")}.
+                </p>
+              )}
+            </details>
           )}
           {!readiness.data.can_match && (
             <Link to="/profile" className="mt-4 inline-flex items-center gap-2 text-xs text-accent">
@@ -722,9 +726,8 @@ export function MatchesPage() {
                   value={minimum}
                   onChange={(e) => setMinimum(Number(e.target.value))}
                 />
-                <span className="mt-1 block text-[10px] text-muted-foreground">
-                  Raw score 0–100. 0.5 means half a point, not 50%. The experimental match
-                  percentage is separate.
+                <span className="mt-1 block text-[11px] text-muted-foreground">
+                  Raw points from 0 to 100, not a percentage.
                 </span>
               </label>
             </div>
@@ -824,9 +827,8 @@ export function MatchesPage() {
               />
               <span>
                 Allow optional Groq explanation review for the top recommendations.
-                <span className="mt-1 block text-[10px] text-muted-foreground">
-                  Sends job titles, scores and source-grounded reason evidence to Groq. Numeric
-                  scores stay deterministic. Runs locally without this choice.
+                <span className="mt-1 block text-[11px] text-muted-foreground">
+                  Sends job titles, scores and reason evidence to Groq. Scores stay local.
                 </span>
               </span>
             </label>
@@ -967,37 +969,43 @@ export function MatchesPage() {
           )}
           {["completed", "partial"].includes(run.status) && (
             <>
-              <div className="mb-5 grid gap-4 sm:grid-cols-3">
-                {[
-                  { label: "Visible matches", value: results.data?.total ?? run.result_count },
-                  { label: "Jobs reranked", value: run.eligible_jobs },
-                  {
-                    label: "Current raw-score threshold",
-                    value: results.data?.diagnostics?.effective_minimum_score ?? run.minimum_score,
-                  },
-                ].map((metric) => (
-                  <Panel key={metric.label} light>
-                    <p className="text-[11px] text-muted-foreground">{metric.label}</p>
-                    <p className="mt-3 font-display text-3xl">{metric.value}</p>
-                  </Panel>
-                ))}
+              <div className="match-summary" role="status">
+                <span>
+                  <strong>{results.data?.total ?? run.result_count}</strong> visible matches
+                </span>
+                <span>
+                  <strong>{run.eligible_jobs}</strong> jobs reranked
+                </span>
+                <span>
+                  Threshold{" "}
+                  <strong>
+                    {results.data?.diagnostics?.effective_minimum_score ?? run.minimum_score}
+                  </strong>
+                </span>
+                <span>
+                  {run.provider_metadata["embeddings"]?.status === "active"
+                    ? `Semantic embeddings · ${run.provider_metadata["embeddings"].model}`
+                    : "Semantic embeddings unavailable · TF-IDF and explicit skill evidence used."}
+                </span>
+                <span>
+                  AI review: {human(run.provider_metadata["ai_review"]?.status || "not selected")}
+                  {run.provider_metadata["ai_review"]?.reviewed_jobs
+                    ? ` · ${run.provider_metadata["ai_review"].reviewed_jobs} recommendations`
+                    : ""}
+                </span>
               </div>
-              <p className="mb-5 text-xs leading-relaxed text-muted-foreground">
-                {run.provider_metadata["embeddings"]?.status === "active"
-                  ? `Semantic embeddings active · ${run.provider_metadata["embeddings"].model}`
-                  : "Semantic embeddings unavailable · TF-IDF and explicit skill evidence used."}{" "}
-                {run.status === "partial"
-                  ? "Partial completion: a requested enrichment stage was unavailable. Validated deterministic results were retained."
-                  : run.eligible_jobs
-                    ? "Scoring and validation completed."
-                    : "No jobs reached scoring. See the filter diagnostics."}{" "}
-                AI review: {human(run.provider_metadata["ai_review"]?.status || "not selected")}
-                {run.provider_metadata["ai_review"]?.reviewed_jobs
-                  ? ` · ${run.provider_metadata["ai_review"].reviewed_jobs} recommendations`
-                  : ""}
-                .
-              </p>
-              <Panel className="mb-5">
+              {run.status === "partial" && (
+                <p className="mb-4 text-xs text-amber-300">
+                  Partial completion: a requested enrichment stage was unavailable. Validated
+                  deterministic results were retained.
+                </p>
+              )}
+              {!run.eligible_jobs && (
+                <p className="mb-4 text-xs text-muted-foreground">
+                  No jobs reached scoring. See the filter diagnostics in the matching audit.
+                </p>
+              )}
+              <Panel className="mb-5 !py-4">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <label className="text-xs">
                     Search ranked results
@@ -1041,8 +1049,8 @@ export function MatchesPage() {
                         setPage(1);
                       }}
                     />
-                    <span className="mt-1 block text-[10px] text-muted-foreground">
-                      Filters raw hybrid points; the experimental percentage is separate.
+                    <span className="mt-1 block text-[11px] text-muted-foreground">
+                      Raw hybrid points.
                     </span>
                   </label>
                   <label className="flex items-center gap-2 self-end py-3 text-xs">
@@ -1075,21 +1083,6 @@ export function MatchesPage() {
                       ? "sorted by baseline; cards retain their hybrid rank"
                       : "ranked by hybrid score"}
                   </p>
-                  <details className="mb-4 rounded-lg border border-border p-4 text-xs">
-                    <summary className="cursor-pointer text-accent">
-                      Result threshold and rendering audit
-                    </summary>
-                    <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words text-[10px]">
-                      {JSON.stringify(
-                        {
-                          request: { run_id: runId, ...filters, page },
-                          diagnostics: results.data.diagnostics,
-                        },
-                        null,
-                        2,
-                      )}
-                    </pre>
-                  </details>
                   {results.data.total === 0 ? (
                     <Panel className="py-12 text-center">
                       <Target className="mx-auto h-6 w-6 text-accent" />
@@ -1110,7 +1103,7 @@ export function MatchesPage() {
                       </button>
                     </Panel>
                   ) : (
-                    <div className="space-y-5">
+                    <div className="grid items-start gap-5 xl:grid-cols-2">
                       {results.data.items.map((row) => (
                         <MatchCard
                           key={`${run.id}:${row.job.id}`}
@@ -1151,6 +1144,21 @@ export function MatchesPage() {
                       </button>
                     </nav>
                   )}
+                  <details className="mt-6 rounded-lg border border-border p-4 text-xs">
+                    <summary className="cursor-pointer text-accent">
+                      Result threshold and rendering audit
+                    </summary>
+                    <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words text-[10px]">
+                      {JSON.stringify(
+                        {
+                          request: { run_id: runId, ...filters, page },
+                          diagnostics: results.data.diagnostics,
+                        },
+                        null,
+                        2,
+                      )}
+                    </pre>
+                  </details>
                 </>
               )
             ))}

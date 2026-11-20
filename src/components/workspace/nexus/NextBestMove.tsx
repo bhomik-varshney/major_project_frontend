@@ -27,7 +27,11 @@ export function NextBestMove({
   const detail = !confirmed
     ? "Review your profile and confirm the facts. Your agents will use those facts to find relevant opportunities."
     : top
-      ? `${top.priority} priority in your saved analysis, affecting ${top.affected_count} opportunities. ${top.required_count} list it as a requirement. Review the supporting evidence and learning guidance before choosing your next step.`
+      ? `${top.priority} priority in your saved analysis. It appears in ${top.affected_count} ${top.affected_count === 1 ? "opportunity" : "opportunities"}${
+          top.required_count
+            ? `, and ${top.required_count} ${top.required_count === 1 ? "lists" : "list"} it as a required skill`
+            : ", though none list it as a required skill"
+        }. Review the supporting evidence and learning guidance before choosing your next step.`
       : summary.pending_approval_count
         ? `${summary.pending_approval_count} application reviews are waiting for your decision.`
         : gapError

@@ -1194,9 +1194,17 @@ function ApplicationDetail({ record, refresh }: { record: Application; refresh: 
   );
 }
 
-export function ApplicationsPage({ job, run }: { job?: string; run?: string }) {
+export function ApplicationsPage({
+  job,
+  run,
+  application,
+}: {
+  job?: string;
+  run?: string;
+  application?: string;
+}) {
   const cache = useQueryClient();
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(application || "");
   const [jobId, setJobId] = useState(job || "");
   const [provider, setProvider] = useState("demo");
   const [scenario, setScenario] = useState("standard");
@@ -1233,6 +1241,16 @@ export function ApplicationsPage({ job, run }: { job?: string; run?: string }) {
     enabled: !!selected,
     refetchInterval: (q) => (q.state.data?.operation_active ? 700 : false),
   });
+  // The creation form starts open only when arriving from a job or before the first application.
+  const [createOpen, setCreateOpen] = useState<boolean | undefined>(job ? true : undefined);
+  const firstId = applications.data?.items[0]?.id;
+  const loadedCount = applications.data ? applications.data.total : undefined;
+  useEffect(() => {
+    if (createOpen === undefined && loadedCount !== undefined) setCreateOpen(loadedCount === 0);
+  }, [createOpen, loadedCount]);
+  useEffect(() => {
+    if (!selected && !job && firstId) setSelected(firstId);
+  }, [selected, job, firstId]);
   const refresh = () => {
     void cache.invalidateQueries({ queryKey: ["applications"] });
     void cache.invalidateQueries({ queryKey: ["application-schedule"] });
@@ -1266,11 +1284,20 @@ export function ApplicationsPage({ job, run }: { job?: string; run?: string }) {
         title="Your applications"
         description="Prepare a grounded application, review its fields and documents, then keep a clear record of decisions and next steps."
       />
-      <Panel>
-        <div className="flex items-center gap-3">
-          <CheckCheck className="h-5 w-5 text-accent" />
-          <h2 className="font-display text-2xl">Start from an opportunity</h2>
-        </div>
+      <details
+        className="career-panel gap-new"
+        open={createOpen ?? false}
+        onToggle={(e) => setCreateOpen(e.currentTarget.open)}
+      >
+        <summary>
+          <span className="flex items-center gap-3">
+            <CheckCheck className="h-5 w-5 text-accent" />
+            <span className="font-display text-2xl">Start from an opportunity</span>
+          </span>
+          <span className="text-xs text-muted-foreground">
+            Create a new application from a saved or recommended job.
+          </span>
+        </summary>
         {readiness.isError ? (
           <ErrorNotice error={readiness.error} retry={() => void readiness.refetch()} />
         ) : (
@@ -1375,32 +1402,31 @@ export function ApplicationsPage({ job, run }: { job?: string; run?: string }) {
             <ErrorNotice error={error} />
           </div>
         ) : null}
-      </Panel>
+      </details>
+      {schedule.data?.some((task) => !task.completed) && (
+        <Panel className="mt-6">
+          <h2 className="font-display text-2xl">Upcoming follow-ups and deadlines</h2>
+          <ul className="mt-4 space-y-3">
+            {schedule.data
+              ?.filter((task) => !task.completed)
+              .slice(0, 8)
+              .map((task) => (
+                <li key={task.id} className="text-xs">
+                  <button
+                    className="text-accent underline"
+                    onClick={() => setSelected(task.application_id)}
+                  >
+                    {task.title}
+                  </button>{" "}
+                  · {label(task.kind)} · {new Date(task.due_at).toLocaleString()} · {task.text}
+                </li>
+              ))}
+          </ul>
+        </Panel>
+      )}
       <Panel className="mt-6">
-        <h2 className="font-display text-2xl">Upcoming follow-ups and deadlines</h2>
-        <ul className="mt-4 space-y-3">
-          {schedule.data
-            ?.filter((task) => !task.completed)
-            .slice(0, 8)
-            .map((task) => (
-              <li key={task.id} className="text-xs">
-                <button
-                  className="text-accent underline"
-                  onClick={() => setSelected(task.application_id)}
-                >
-                  {task.title}
-                </button>{" "}
-                · {label(task.kind)} · {new Date(task.due_at).toLocaleString()} · {task.text}
-              </li>
-            ))}
-        </ul>
-        {!schedule.data?.some((task) => !task.completed) && (
-          <p className="mt-3 text-sm text-muted-foreground">No upcoming tasks recorded.</p>
-        )}
-      </Panel>
-      <Panel className="mt-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="font-display text-2xl">Application tracker</h2>
+        <h2 className="font-display text-2xl">Application tracker</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <label className="text-xs">
             Search applications
             <input

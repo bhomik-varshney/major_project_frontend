@@ -5,10 +5,11 @@ export const Route = createFileRoute("/_student/skill-gaps")({
   head: () => ({ meta: [{ title: "Room to grow — Ascendra" }] }),
   validateSearch: (
     search: Record<string, unknown>,
-  ): { job?: string; run?: string; ids?: string } => ({
+  ): { job?: string; run?: string; ids?: string; gap?: string } => ({
     ...(typeof search["job"] === "string" ? { job: search["job"] } : {}),
     ...(typeof search["run"] === "string" ? { run: search["run"] } : {}),
     ...(typeof search["ids"] === "string" ? { ids: search["ids"] } : {}),
+    ...(typeof search["gap"] === "string" ? { gap: search["gap"] } : {}),
   }),
   component: SkillGapRoute,
 });
@@ -20,6 +21,7 @@ function SkillGapRoute() {
       initialJob={search.job || ""}
       initialRun={search.run || ""}
       initialIds={search.ids || ""}
+      initialGap={search.gap || ""}
     />
   );
 }

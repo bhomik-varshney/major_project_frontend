@@ -173,8 +173,22 @@ function ProfileForm({
             </p>
           </div>
         )}
+        <nav className="profile-jump" aria-label="Profile sections">
+          <span>Jump to</span>
+          {[
+            ["profile-essentials", "Essentials"],
+            ["profile-skills", "Skills & direction"],
+            ["profile-education", "Education"],
+            ["profile-experience", "Experience"],
+            ["profile-projects", "Projects"],
+          ].map(([id, label]) => (
+            <a key={id} href={`#${id}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
         <fieldset disabled={busy} className="min-w-0 space-y-5 disabled:opacity-70">
-          <Panel>
+          <Panel id="profile-essentials">
             <div className="mb-6 flex items-center gap-3">
               <span className="career-section-number">01</span>
               <h2 className="font-display text-2xl">The essentials</h2>
@@ -247,7 +261,7 @@ function ProfileForm({
               </div>
             </div>
           </Panel>
-          <Panel>
+          <Panel id="profile-skills">
             <div className="mb-6 flex items-center gap-3">
               <span className="career-section-number">02</span>
               <h2 className="font-display text-2xl">Skills & direction</h2>
@@ -284,7 +298,7 @@ function ProfileForm({
               with job discovery.
             </p>
           </Panel>
-          <Panel>
+          <Panel id="profile-education">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="career-section-number">03</span>
@@ -392,7 +406,7 @@ function ProfileForm({
               ))}
             </div>
           </Panel>
-          <Panel>
+          <Panel id="profile-experience">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="career-section-number">04</span>
@@ -492,7 +506,7 @@ function ProfileForm({
               ))}
             </div>
           </Panel>
-          <Panel>
+          <Panel id="profile-projects">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="career-section-number">05</span>
@@ -767,17 +781,6 @@ function ProfileForm({
             Confirmation is your review, not independent certification. Future edits require a new
             review.
           </div>
-        </Panel>
-        <Panel>
-          <p className="eyebrow !text-[9px]">A little guidance</p>
-          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-            Concrete details help: what you built, the tools you used, and your contribution. Leave
-            unknown dates and details empty.
-          </p>
-          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-            Your profile is saved locally. Document text reaches Groq only when you explicitly
-            choose enhancement for that document.
-          </p>
         </Panel>
         {profile && profile.sources.length > 0 && (
           <Panel>

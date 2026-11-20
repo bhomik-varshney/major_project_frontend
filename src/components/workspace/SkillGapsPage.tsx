@@ -73,11 +73,16 @@ function GapCard({ gap, data }: { gap: Gap; data: GapPage }) {
         Temporary score simulation, not a guaranteed improvement. Evidence confidence:{" "}
         {gap.confidence}; proficiency is not established.
       </p>
-      <ol className="mt-4 list-decimal space-y-2 pl-5 text-xs leading-relaxed">
-        {gap.guidance.map((g) => (
-          <li key={g.id}>{g.text}</li>
-        ))}
-      </ol>
+      {gap.guidance.length > 0 && (
+        <details className="match-disclosure mt-4">
+          <summary>Suggested next steps ({gap.guidance.length})</summary>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
+            {gap.guidance.map((g) => (
+              <li key={g.id}>{g.text}</li>
+            ))}
+          </ol>
+        </details>
+      )}
       <details
         className="mt-5 border-t border-border pt-4"
         onToggle={(e) => setOpen(e.currentTarget.open)}
@@ -279,10 +284,12 @@ export function SkillGapsPage({
   initialJob = "",
   initialRun = "",
   initialIds = "",
+  initialGap = "",
 }: {
   initialJob?: string;
   initialRun?: string;
   initialIds?: string;
+  initialGap?: string;
 }) {
   const cache = useQueryClient();
   const [interactive, setInteractive] = useState(false);
@@ -294,7 +301,7 @@ export function SkillGapsPage({
   const [chosen, setChosen] = useState<string[]>(incoming);
   const [parent, setParent] = useState(initialRun);
   const [pickPage, setPickPage] = useState(1);
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(initialGap);
   const [topK, setTopK] = useState(10);
   const [role, setRole] = useState("");
   const [category, setCategory] = useState("");
@@ -327,6 +334,12 @@ export function SkillGapsPage({
     refetchInterval: (q) => (q.state.data?.some((r) => activeGap(r.status)) ? 1000 : false),
   });
   const id = selected || runs.data?.[0]?.id || "";
+  // Start collapsed when saved analyses exist; stay as the user leaves it during this visit.
+  const [formOpen, setFormOpen] = useState<boolean | undefined>(incoming.length ? true : undefined);
+  const hasRuns = runs.data ? runs.data.length > 0 : undefined;
+  useEffect(() => {
+    if (formOpen === undefined && hasRuns !== undefined) setFormOpen(!hasRuns);
+  }, [formOpen, hasRuns]);
   const parentId =
     parent || matching.data?.find((r) => ["completed", "partial"].includes(r.status))?.id || "";
   const runQuery = useQuery({
@@ -443,8 +456,18 @@ export function SkillGapsPage({
           </Link>
         </Panel>
       )}
-      <Panel className="mb-7">
-        <form onSubmit={submit}>
+      <details
+        className="career-panel gap-new mb-7"
+        open={formOpen ?? false}
+        onToggle={(e) => setFormOpen(e.currentTarget.open)}
+      >
+        <summary>
+          <span className="font-display text-2xl">Start a new analysis</span>
+          <span className="text-xs text-muted-foreground">
+            Choose jobs or a target role, then compare them with your confirmed facts.
+          </span>
+        </summary>
+        <form onSubmit={submit} className="mt-5">
           <fieldset disabled={!interactive} className="min-w-0 space-y-5">
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="text-xs">
@@ -669,7 +692,7 @@ export function SkillGapsPage({
             </button>
           </fieldset>
         </form>
-      </Panel>
+      </details>
       {[matching, options, runs, runQuery]
         .filter((q) => q.isError)
         .map((q, i) => (

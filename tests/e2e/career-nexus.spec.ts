@@ -182,6 +182,7 @@ test("all existing navigation routes remain reachable and notifications use save
   for (const [name, path] of [
     ["My profile", "profile"],
     ["Documents", "documents"],
+    ["Job workspace", "opportunities"],
     ["Opportunities", "jobs"],
     ["My matches", "matches"],
     ["Skill gaps", "skill-gaps"],

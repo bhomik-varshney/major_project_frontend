@@ -121,11 +121,11 @@ export function SkillEditor({
       {values.length === 0 ? (
         <p className="career-form-empty">No skills added yet. Use Add Skill to begin.</p>
       ) : (
-        <ul aria-label="Editable profile skills" className="space-y-2">
+        <ul aria-label="Editable profile skills" className="skill-chip-list">
           {values.map((skill, index) => {
             const detail = details.find((item) => item.name === skill);
             return (
-              <li key={index} className="min-w-0 rounded-xl border border-border px-4 py-3">
+              <li key={index} className={`skill-chip ${editing === index ? "is-editing" : ""}`}>
                 {editing === index ? (
                   <div className="space-y-3">
                     <label className="career-field">
@@ -179,37 +179,40 @@ export function SkillEditor({
                     </div>
                   </div>
                 ) : (
-                  <div className="flex min-w-0 items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="break-words text-sm">{skill}</p>
-                      <p className="mt-1 text-[10px] text-muted-foreground">
-                        {detail?.source === "resume" ? "Resume-derived" : "Manually added"} ·{" "}
-                        {detail?.verified ? "Confirmed" : "Needs confirmation"}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 gap-2">
+                  <div className="skill-chip-body">
+                    <span
+                      className={`skill-chip-dot ${detail?.verified ? "is-confirmed" : ""}`}
+                      title={`${detail?.source === "resume" ? "Resume-derived" : "Manually added"} · ${detail?.verified ? "Confirmed" : "Needs confirmation"}`}
+                      aria-hidden="true"
+                    />
+                    <span className="break-words">{skill}</span>
+                    <span className="sr-only">
+                      {detail?.source === "resume" ? "Resume-derived" : "Manually added"} ·{" "}
+                      {detail?.verified ? "Confirmed" : "Needs confirmation"}
+                    </span>
+                    <div className="skill-chip-actions">
                       <button
                         type="button"
                         aria-label={`Edit skill ${skill}`}
-                        className="p-2 text-muted-foreground hover:text-accent"
+                        className="skill-chip-icon"
                         onClick={() => {
                           setEditing(index);
                           setEditText(skill);
                           setError("");
                         }}
                       >
-                        <Pencil className="h-3.5 w-3.5" />
+                        <Pencil className="h-3 w-3" />
                       </button>
                       <button
                         type="button"
                         aria-label={`Remove skill ${skill}`}
-                        className="p-2 text-muted-foreground hover:text-accent"
+                        className="skill-chip-icon"
                         onClick={() => {
                           update(values.filter((_, i) => i !== index));
                           setEditing(null);
                         }}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-3 w-3" />
                       </button>
                     </div>
                   </div>
@@ -238,9 +241,7 @@ export function SkillEditor({
             setError("");
           }}
         />
-        <small>
-          Optional comma-separated editor. Each skill is stored as a separate list item.
-        </small>
+        <small>Paste a comma-separated list to replace many skills at once.</small>
       </label>
     </div>
   );

@@ -97,6 +97,11 @@ export function ResumeTailoringPage({ application: initial }: { application?: st
     queryKey: ["tailoring-applications", page],
     queryFn: () => api.applications(page),
   });
+  // Open the most recently updated application when none was chosen.
+  const firstApplication = apps.data?.items[0]?.id;
+  useEffect(() => {
+    if (!application && firstApplication) setApplication(firstApplication);
+  }, [application, firstApplication]);
   const app = useQuery({
     queryKey: ["tailoring-application", application],
     queryFn: () => api.application(application),

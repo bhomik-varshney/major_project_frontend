@@ -308,10 +308,13 @@ export function JobsPage() {
                     {human(job.work_mode)} · {human(job.employment_type)} ·{" "}
                     {human(job.experience_level)}
                   </p>
-                  <p className="mt-3 text-[10px] text-accent">
+                  <p className="mt-3 text-xs text-accent">
                     {demoStatus(job, jobs.data.reference_date)}
                   </p>
-                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                  <p
+                    className="mt-4 line-clamp-3 text-sm leading-relaxed text-muted-foreground"
+                    title={job.description}
+                  >
                     {job.description ||
                       "Description intentionally omitted in this demonstration record. Review the requirements below."}
                   </p>

@@ -7,13 +7,16 @@ export function Panel({
   children,
   className = "",
   light = false,
+  id,
 }: {
   children: ReactNode;
   className?: string;
   light?: boolean;
+  id?: string;
 }) {
   return (
     <section
+      {...(id ? { id } : {})}
       className={`career-panel ${className}`}
       {...(light ? { "data-panel-light": true } : {})}
     >

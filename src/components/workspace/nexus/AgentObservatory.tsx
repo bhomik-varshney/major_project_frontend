@@ -45,7 +45,9 @@ export function AgentStatusCard({ agent, live }: { agent: ObservatoryAgent; live
               {agent.status}
             </span>
           </span>
-          <span className="nexus-agent-task">{agent.task}</span>
+          {agent.task.trim().toLowerCase() !== agent.status.toLowerCase() && (
+            <span className="nexus-agent-task">{agent.task}</span>
+          )}
           {agent.progress !== null && (
             <span className="nexus-progress">
               <progress max="100" value={agent.progress} aria-label={`${agent.name} progress`} />
