@@ -427,3 +427,59 @@ html:has(.career-workspace) {
     transition: none;
   }
 }
+
+/* Collapsible sidebar rail (desktop only). */
+.career-rail-toggle {
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted-foreground);
+}
+.career-rail-toggle:hover {
+  color: var(--foreground);
+  border-color: color-mix(in oklch, var(--rose) 35%, transparent);
+}
+@media (min-width: 1024px) {
+  /* Animate only on desktop: crossing the breakpoint must not leave a sliding margin. */
+  .career-sidebar,
+  .career-content {
+    transition:
+      width 0.22s ease,
+      margin-left 0.22s ease,
+      padding 0.22s ease;
+  }
+  .career-workspace.is-rail .career-sidebar {
+    width: 72px;
+    padding: 24px 12px;
+    overflow-x: hidden;
+  }
+  .career-workspace.is-rail .career-content {
+    margin-left: 72px;
+  }
+  .career-workspace.is-rail .rail-hide {
+    display: none;
+  }
+  .career-workspace.is-rail .career-sidebar-head {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .career-workspace.is-rail .career-sidebar nav {
+    margin-top: 22px;
+  }
+  .career-workspace.is-rail .career-sidebar nav > div + div {
+    margin-top: 4px;
+  }
+  .career-workspace.is-rail .career-nav-link {
+    position: relative;
+    justify-content: center;
+    padding: 11px 0;
+  }
+  .career-workspace.is-rail .career-nav-link .career-nav-activity {
+    position: absolute;
+    top: 7px;
+    right: 9px;
+    margin: 0;
+  }
+}

@@ -25,6 +25,7 @@ import { ApplyStep } from "./apply/ApplyStep";
 import { TrackStep } from "./apply/TrackStep";
 import { StartApplication } from "./apply/StartApplication";
 import { useApplication } from "./apply/useApplication";
+import { CompanyLogo } from "./CompanyLogo";
 import { ResumeStudio } from "./apply/ResumeStudio";
 import { LetterStudio } from "./apply/LetterStudio";
 
@@ -76,6 +77,8 @@ export function OpportunityWorkspace({
   const [keyword, setKeyword] = useState("");
   const [savedOnly, setSavedOnly] = useState(false);
   const [selected, setSelected] = useState(job || "");
+  // With a job open, the ranked list folds into a slim switcher so the job gets the width.
+  const [listOpen, setListOpen] = useState(!job);
   const [tab, setTab] = useState<HubStep>(step || "fit");
 
   const runs = useQuery({
@@ -187,9 +190,16 @@ export function OpportunityWorkspace({
   const totalPages = results.data
     ? Math.max(1, Math.ceil(results.data.total / results.data.page_size))
     : 1;
+  const items = results.data?.items ?? [];
+  const index = items.findIndex((m) => m.job.id === active);
+  const open = (id: string) => {
+    setSelected(id);
+    setTab("fit");
+    setListOpen(false);
+  };
   return (
     <>
-      <Heading />
+      {listOpen && <Heading />}
       {current.stale && (
         <div className="ow-banner" role="status">
           <span>These results come from an older version of your profile.</span>
@@ -203,8 +213,44 @@ export function OpportunityWorkspace({
           </button>
         </div>
       )}
-      <div className="ow-grid">
-        <aside className="career-panel ow-list" aria-label="Ranked opportunities">
+      {!listOpen && active && (
+        <div className="ow-switcher" role="navigation" aria-label="Switch job">
+          <button type="button" className="k-btn" onClick={() => setListOpen(true)}>
+            <ChevronLeft size={14} /> All jobs
+          </button>
+          <span className="nexus-meta">
+            {index >= 0
+              ? `${(page - 1) * (results.data?.page_size ?? 0) + index + 1} of ${results.data?.total ?? current.result_count} ranked jobs`
+              : "Saved job"}
+          </span>
+          <div className="ow-switcher-nav">
+            <button
+              type="button"
+              className="k-icon-btn"
+              aria-label="Previous job"
+              disabled={index <= 0}
+              onClick={() => open(items[index - 1]!.job.id)}
+            >
+              <ChevronLeft size={15} />
+            </button>
+            <button
+              type="button"
+              className="k-icon-btn"
+              aria-label="Next job"
+              disabled={index < 0 || index >= items.length - 1}
+              onClick={() => open(items[index + 1]!.job.id)}
+            >
+              <ChevronRight size={15} />
+            </button>
+          </div>
+        </div>
+      )}
+      <div className={`ow-grid ${listOpen ? "" : "is-focused"}`}>
+        <aside
+          className="career-panel ow-list"
+          aria-label="Ranked opportunities"
+          hidden={!listOpen}
+        >
           <div className="ow-list-head">
             <strong>Ranked for you</strong>
             <span className="nexus-meta">
@@ -248,12 +294,10 @@ export function OpportunityWorkspace({
                     type="button"
                     className={`ow-job ${m.job.id === active ? "is-active" : ""}`}
                     aria-current={m.job.id === active ? "true" : undefined}
-                    onClick={() => {
-                      setSelected(m.job.id);
-                      setTab("fit");
-                    }}
+                    onClick={() => open(m.job.id)}
                   >
                     <span className="ow-job-top">
+                      <CompanyLogo company={m.job.company} size={30} />
                       <strong>{m.job.title}</strong>
                       <span className="ow-score">{score(m)}</span>
                     </span>
@@ -507,16 +551,19 @@ function JobDetail({
   return (
     <section className="career-panel ow-detail" aria-labelledby="ow-job-title">
       <div className="ow-detail-head">
-        <div>
-          <p className="eyebrow">
-            {head.rank}
-            {head.company}
-          </p>
-          <h2 id="ow-job-title">{head.title}</h2>
-          <p className="ow-detail-meta">
-            <MapPin size={13} aria-hidden="true" />
-            {head.meta.filter(Boolean).join(" · ")}
-          </p>
+        <div className="ow-detail-title">
+          <CompanyLogo company={head.company} size={52} />
+          <div>
+            <p className="eyebrow">
+              {head.rank}
+              {head.company}
+            </p>
+            <h2 id="ow-job-title">{head.title}</h2>
+            <p className="ow-detail-meta">
+              <MapPin size={13} aria-hidden="true" />
+              {head.meta.filter(Boolean).join(" · ")}
+            </p>
+          </div>
         </div>
         <div className="ow-head-actions">
           {fromRun && (

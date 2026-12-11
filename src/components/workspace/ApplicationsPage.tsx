@@ -8,6 +8,7 @@ import { ErrorNotice, LoadingCards, PageHeading } from "./shared";
 import { Spinner, StatusPill } from "./kit";
 import { sentence, statusTone } from "./kit-utils";
 import { hubLink } from "./hub";
+import { CompanyLogo } from "./CompanyLogo";
 
 /** Board columns, in the order an application moves through them. */
 const COLUMNS: { id: string; title: string; hint: string; statuses: string[] }[] = [
@@ -221,8 +222,13 @@ function Tracker() {
                   {cards.map((a) => (
                     <li key={a.id}>
                       <Link {...hubLink(a)} className="k-app-card">
-                        <strong>{a.job.title}</strong>
-                        <span className="k-subtle">{a.job.company}</span>
+                        <span className="k-app-card-head">
+                          <CompanyLogo company={a.job.company} size={32} />
+                          <span className="min-w-0">
+                            <strong>{a.job.title}</strong>
+                            <span className="k-subtle block">{a.job.company}</span>
+                          </span>
+                        </span>
                         <span className="k-app-card-foot">
                           <StatusPill tone={statusTone(a.status)}>{sentence(a.status)}</StatusPill>
                           {a.stale && <StatusPill tone="warn">Profile changed</StatusPill>}

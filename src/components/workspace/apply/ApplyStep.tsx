@@ -28,7 +28,6 @@ import {
   IssueCard,
   Spinner,
   StatusPill,
-  Stepper,
   TechnicalDetails,
   WhyButton,
   type StepItem,
@@ -238,68 +237,10 @@ export function ApplyStep({ record, refresh }: { record: Application; refresh: (
         </div>
       </div>
 
-      <Stepper compact label="Application stages" steps={stages(record)} />
+      <StageLine steps={stages(record)} />
 
       <Issues record={record} />
       {error ? <ErrorNotice error={error} /> : null}
-
-      {!record.draft ? (
-        <div className="k-empty">
-          {record.operation_active ? (
-            <Spinner label="Mapping your confirmed facts onto the application form…" />
-          ) : (
-            <>
-              <h3>Prepare the application form</h3>
-              <p>
-                The application portal is read over MCP and each field is mapped to a fact you
-                confirmed. Nothing is filled or sent yet.
-              </p>
-            </>
-          )}
-        </div>
-      ) : (
-        <>
-          {frame.state === "unavailable" && (
-            <IssueCard
-              tone="bad"
-              title="The application portal is unreachable"
-              actions={
-                <button type="button" className="k-btn" onClick={() => setAttempt((n) => n + 1)}>
-                  <RefreshCw size={13} /> Retry now
-                </button>
-              }
-            >
-              <p>
-                The form is only edited through the portal's MCP app. Your saved review is safe and
-                nothing was sent. Retrying automatically every 15 seconds. Below is a read-only copy
-                of what will be submitted.
-              </p>
-            </IssueCard>
-          )}
-          {frame.state === "loading" && <Spinner label="Opening the application portal…" />}
-          {surface.data && (
-            <div className={frame.state === "unavailable" ? "hidden" : "k-mcp"}>
-              <ApplicationMcpFrame
-                key={record.id}
-                id={record.id}
-                data={frameData!}
-                attempt={attempt}
-                onReview={refresh}
-                onState={(state, e) => setFrame({ state, error: e })}
-              />
-            </div>
-          )}
-          {surface.isError && (
-            <ErrorNotice error={surface.error} retry={() => void surface.refetch()} />
-          )}
-          {frame.state === "unavailable" && record.draft.preview && (
-            <ApplicationPresentation
-              preview={record.draft.preview}
-              edit={() => setAttempt((n) => n + 1)}
-            />
-          )}
-        </>
-      )}
 
       <ActionBar
         note={
@@ -406,6 +347,64 @@ export function ApplyStep({ record, refresh }: { record: Application; refresh: (
           )}
         </fieldset>
       </ActionBar>
+
+      {!record.draft ? (
+        <div className="k-empty">
+          {record.operation_active ? (
+            <Spinner label="Mapping your confirmed facts onto the application form…" />
+          ) : (
+            <>
+              <h3>Prepare the application form</h3>
+              <p>
+                The application portal is read over MCP and each field is mapped to a fact you
+                confirmed. Nothing is filled or sent yet.
+              </p>
+            </>
+          )}
+        </div>
+      ) : (
+        <>
+          {frame.state === "unavailable" && (
+            <IssueCard
+              tone="bad"
+              title="The application portal is unreachable"
+              actions={
+                <button type="button" className="k-btn" onClick={() => setAttempt((n) => n + 1)}>
+                  <RefreshCw size={13} /> Retry now
+                </button>
+              }
+            >
+              <p>
+                The form is only edited through the portal's MCP app. Your saved review is safe and
+                nothing was sent. Retrying automatically every 15 seconds. Below is a read-only copy
+                of what will be submitted.
+              </p>
+            </IssueCard>
+          )}
+          {frame.state === "loading" && <Spinner label="Opening the application portal…" />}
+          {surface.data && (
+            <div className={frame.state === "unavailable" ? "hidden" : "k-mcp"}>
+              <ApplicationMcpFrame
+                key={record.id}
+                id={record.id}
+                data={frameData!}
+                attempt={attempt}
+                onReview={refresh}
+                onState={(state, e) => setFrame({ state, error: e })}
+              />
+            </div>
+          )}
+          {surface.isError && (
+            <ErrorNotice error={surface.error} retry={() => void surface.refetch()} />
+          )}
+          {frame.state === "unavailable" && record.draft.preview && (
+            <ApplicationPresentation
+              preview={record.draft.preview}
+              edit={() => setAttempt((n) => n + 1)}
+            />
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -433,6 +432,34 @@ function primaryAction(record: Application) {
     (p) =>
       record.allowed_actions.includes(p.action) &&
       !(p.action === "prepare" && record.draft && !record.stale),
+  );
+}
+
+/** One quiet line instead of a second stepper: where this application is now. */
+function StageLine({ steps }: { steps: StepItem[] }) {
+  const current = Math.max(
+    0,
+    steps.findIndex((s) => s.state !== "done"),
+  );
+  const done = steps.every((s) => s.state === "done");
+  return (
+    <div className="k-stageline" aria-label="Application stages">
+      <span className="k-stageline-dots" aria-hidden="true">
+        {steps.map((s) => (
+          <i key={s.id} data-state={s.state} />
+        ))}
+      </span>
+      <span>
+        {done ? (
+          "All stages complete"
+        ) : (
+          <>
+            Stage {current + 1} of {steps.length} · <b>{steps[current]!.label}</b>
+            {steps[current + 1] ? <> · next: {steps[current + 1]!.label}</> : null}
+          </>
+        )}
+      </span>
+    </div>
   );
 }
 

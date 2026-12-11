@@ -4,7 +4,16 @@
  * while the evidence, audits and raw data remain one click away.
  */
 import { useState, type ReactNode } from "react";
-import { AlertTriangle, Check, Info, Loader2, OctagonAlert, Sparkles, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  Info,
+  Loader2,
+  OctagonAlert,
+  Sparkles,
+  X,
+} from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -12,6 +21,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export type Tone = "good" | "warn" | "bad" | "info" | "neutral" | "active";
 
@@ -193,5 +209,43 @@ export function Spinner({ label }: { label: string }) {
       <Loader2 size={15} className="animate-spin" aria-hidden="true" />
       {label}
     </p>
+  );
+}
+
+/** Styled version picker (replaces the native select). */
+export function VersionMenu({
+  versions,
+  value,
+  onChange,
+  label,
+  tone,
+}: {
+  versions: { id: string; version: number; status: string }[];
+  value: string | undefined;
+  onChange: (id: string) => void;
+  label: string;
+  tone: (status: string) => Tone;
+}) {
+  const current = versions.find((v) => v.id === value) ?? versions[0];
+  if (!current) return null;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="k-version" aria-label={label}>
+        Version {current.version}
+        <ChevronDown size={13} aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-56">
+        {versions.map((v) => (
+          <DropdownMenuItem
+            key={v.id}
+            onSelect={() => onChange(v.id)}
+            className="justify-between gap-6"
+          >
+            <span>Version {v.version}</span>
+            <StatusPill tone={tone(v.status)}>{v.status.replaceAll("_", " ")}</StatusPill>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

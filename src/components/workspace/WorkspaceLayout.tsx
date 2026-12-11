@@ -12,6 +12,8 @@ import {
   FileText,
   LayoutDashboard,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings2,
   ShieldCheck,
   Sparkles,
@@ -19,7 +21,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePanelLight } from "@/hooks/use-panel-light";
 import { AscendraMark } from "@/components/careeros/AscendraMark";
 import { healthQuery, summaryQuery } from "@/services/api/queries";
@@ -94,6 +96,26 @@ export function WorkspaceLayout() {
       ? STEP_PIPELINE[hubStep]!
       : pathname;
   const [open, setOpen] = useState(false);
+  // Sidebar rail: your explicit choice wins; otherwise the job workspace gets the room.
+  const [railPref, setRailPref] = useState<"rail" | "full" | null>(null);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("ascendra.sidebar");
+      if (saved === "rail" || saved === "full") setRailPref(saved);
+    } catch {
+      /* preference is optional */
+    }
+  }, []);
+  const rail = railPref ? railPref === "rail" : pathname === "/opportunities";
+  const toggleRail = () => {
+    const next = rail ? "full" : "rail";
+    setRailPref(next);
+    try {
+      localStorage.setItem("ascendra.sidebar", next);
+    } catch {
+      /* preference is optional */
+    }
+  };
   const health = useQuery(healthQuery);
   const summary = useQuery(summaryQuery);
   const [notifications, setNotifications] = useState(false);
@@ -108,7 +130,7 @@ export function WorkspaceLayout() {
     }[pathname] ??
       "Workspace");
   return (
-    <div className="career-workspace min-h-dvh bg-background" ref={root}>
+    <div className={`career-workspace min-h-dvh bg-background ${rail ? "is-rail" : ""}`} ref={root}>
       <a className="career-skip" href="#workspace-main">
         Skip to content
       </a>
@@ -120,11 +142,20 @@ export function WorkspaceLayout() {
         />
       )}
       <aside className={`career-sidebar ${open ? "is-open" : ""}`}>
-        <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
+        <div className="career-sidebar-head flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3" aria-label="Ascendra home">
             <AscendraMark size="workspace" />
-            <span className="font-display text-2xl tracking-tight">Ascendra</span>
+            <span className="rail-hide font-display text-2xl tracking-tight">Ascendra</span>
           </Link>
+          <button
+            type="button"
+            className="career-rail-toggle hidden lg:grid"
+            onClick={toggleRail}
+            aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
+            title={rail ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {rail ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          </button>
           <button
             className="p-2 lg:hidden"
             aria-label="Close navigation"
@@ -137,7 +168,7 @@ export function WorkspaceLayout() {
           {navigation.map((item, i) => (
             <div key={item.to}>
               {item.group && item.group !== navigation[i - 1]?.group && (
-                <p className="mb-2 mt-6 px-3 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground">
+                <p className="rail-hide mb-2 mt-6 px-3 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground">
                   {item.group}
                 </p>
               )}
@@ -147,11 +178,12 @@ export function WorkspaceLayout() {
                 className={`career-nav-link ${pathname === item.to ? "is-active" : ""}`}
                 aria-current={pathname === item.to ? "page" : undefined}
                 aria-label={item.label}
+                title={rail ? item.label : undefined}
               >
                 <item.icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="rail-hide">{item.label}</span>
                 {item.to === "/jobs" && (
-                  <span className="ml-auto text-[10px] text-accent">Demo</span>
+                  <span className="rail-hide ml-auto text-[10px] text-accent">Demo</span>
                 )}
                 {activity[item.to] && (
                   <span
@@ -160,7 +192,7 @@ export function WorkspaceLayout() {
                   />
                 )}
                 {pathname === item.to && !activity[item.to] && item.to !== "/jobs" && (
-                  <ChevronRight className="ml-auto h-3 w-3" />
+                  <ChevronRight className="rail-hide ml-auto h-3 w-3" />
                 )}
               </Link>
             </div>
@@ -172,16 +204,20 @@ export function WorkspaceLayout() {
             onClick={() => setOpen(false)}
             className={`career-nav-link ${pathname === "/settings" ? "is-active" : ""}`}
             aria-current={pathname === "/settings" ? "page" : undefined}
+            title={rail ? "Settings" : undefined}
           >
             <Settings2 className="h-4 w-4 shrink-0" />
-            <span>Settings</span>
+            <span className="rail-hide">Settings</span>
           </Link>
-          <p className="flex items-center gap-2 px-3 pt-2 text-[11px] text-muted-foreground">
+          <p className="rail-hide flex items-center gap-2 px-3 pt-2 text-[11px] text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-accent" />
             Your facts. Your decisions.
           </p>
         </div>
-        <Link to="/" className="mt-4 flex items-center gap-2 px-3 text-xs text-muted-foreground">
+        <Link
+          to="/"
+          className="rail-hide mt-4 flex items-center gap-2 px-3 text-xs text-muted-foreground"
+        >
           <ArrowLeft className="h-3 w-3" />
           Back to home
           <ArrowUpRight className="ml-auto h-3 w-3" />

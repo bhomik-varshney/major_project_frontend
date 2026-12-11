@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BriefcaseBusiness, MapPin, Search } from "lucide-react";
+import { ArrowUpRight, MapPin, Search } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { api } from "@/services/api/client";
 import type { DemoJob, JobFilters } from "@/services/api/types";
 import { ErrorNotice, Panel, PageHeading } from "./shared";
 import { JobFilterAudit } from "./JobFilterAudit";
 import { formatDate } from "@/lib/workspace-date";
+import { CompanyLogo } from "./CompanyLogo";
+import { WhyButton } from "./kit";
 
 const emptyFilters: JobFilters = {
   role: "",
@@ -47,6 +50,7 @@ export function JobsPage() {
   const [form, setForm] = useState<JobFilters>(emptyFilters);
   const [filters, setFilters] = useState<JobFilters>(emptyFilters);
   const [page, setPage] = useState(1);
+  const navigate = useNavigate();
   const options = useQuery({
     queryKey: ["career", "job-options"],
     queryFn: ({ signal }) => api.jobOptions(signal),
@@ -105,156 +109,172 @@ export function JobsPage() {
       </select>
     </label>
   );
+  const [busyJob, setBusyJob] = useState("");
+  const [openError, setOpenError] = useState<unknown>();
+  const openInWorkspace = async (job: DemoJob) => {
+    setBusyJob(job.id);
+    setOpenError(undefined);
+    try {
+      // The job workspace opens saved jobs even before a matching run includes them.
+      await api.bookmark(job.id, true);
+      await navigate({ to: "/opportunities", search: { job: job.id, step: "fit" } });
+    } catch (e) {
+      setOpenError(e);
+    } finally {
+      setBusyJob("");
+    }
+  };
   return (
     <>
       <PageHeading
         eyebrow="Explore the possibilities"
         title="Opportunity discovery."
-        description="Explore careers across a broad demonstration dataset. Search and filter listings, or visit Your matches to compare them with your confirmed profile."
+        description="Browse a broad demonstration catalogue. Open any job in your workspace to see its fit, tailor documents and apply."
       />
-      <Panel className="mb-5 border-accent/25">
-        <p className="text-sm font-medium text-accent">Seeded demonstration jobs</p>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          All companies, vacancies, salaries and dates below are synthetic project data, not live
-          openings. Application URLs are inactive placeholders. Expired, future-dated and unusual
-          examples are included for evaluation.
-        </p>
-      </Panel>
-      <Panel className="mb-6">
-        <form onSubmit={submit} aria-label="Search demonstration jobs">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {textField("keyword", "Keyword", "Role, company or keyword")}
+      <p className="k-demo-note">
+        <span>Seeded demonstration jobs</span> · All companies, vacancies, salaries and dates are
+        synthetic project data, not live openings. Logos are generated placeholders.
+      </p>
+      <form onSubmit={submit} aria-label="Search demonstration jobs" className="k-filterbar">
+        <div className="k-filter-main">
+          <label className="k-filter-field is-grow">
+            <span>Keyword</span>
+            <input
+              aria-label="Keyword"
+              value={form.keyword}
+              maxLength={120}
+              placeholder="Role, company or keyword"
+              onChange={(e) => setForm({ ...form, keyword: e.target.value })}
+            />
+          </label>
+          <label className="k-filter-field">
+            <span>Skills</span>
+            <input
+              aria-label="Skills"
+              aria-describedby="jobs-skills-help"
+              value={form.skills}
+              maxLength={300}
+              placeholder="Python, SQL"
+              onChange={(e) => setForm({ ...form, skills: e.target.value })}
+            />
+          </label>
+          <label className="k-filter-field">
+            <span>Location</span>
+            <input
+              aria-label="Location"
+              value={form.location}
+              maxLength={120}
+              placeholder="Bengaluru or Remote"
+              onChange={(e) => setForm({ ...form, location: e.target.value })}
+            />
+          </label>
+          <button className="k-btn is-primary k-filter-submit" type="submit">
+            <Search className="h-3.5 w-3.5" />
+            Search jobs
+          </button>
+        </div>
+        <span id="jobs-skills-help" className="sr-only">
+          Comma separated. All skills must match; JS and JavaScript are equivalent.
+        </span>
+        <div className="k-filter-row">
+          {selectField(
+            "work_mode",
+            "Work arrangement",
+            ["remote", "hybrid", "onsite"],
+            "Any arrangement",
+          )}
+          {selectField(
+            "experience",
+            "Experience",
+            options.data?.experience_levels || [
+              "student",
+              "fresher",
+              "graduate",
+              "entry_level",
+              "junior",
+              "limited_experience",
+            ],
+            "Any experience",
+          )}
+          {selectField("category", "Category", options.data?.categories || [], "All categories")}
+          <button className="k-link-btn" type="button" onClick={reset}>
+            Reset filters
+          </button>
+        </div>
+        <details className="k-more-filters">
+          <summary>More filters</summary>
+          <div className="k-filter-grid">
+            {selectField(
+              "employment_type",
+              "Employment type",
+              options.data?.employment_types || [
+                "internship",
+                "full_time",
+                "contract",
+                "apprenticeship",
+              ],
+              "Any employment type",
+            )}
+            {textField("company", "Company", "Synthetic company name", 160)}
+            {textField("role", "Role or career area", "AI, ML, Backend Developer")}
+            {selectField(
+              "location_scope",
+              "Location reach",
+              ["city", "compatible", "state", "country"],
+              "Default city scope",
+            )}
+            {selectField(
+              "category_scope",
+              "Category scope",
+              ["family", "exact"],
+              "Default family scope",
+            )}
+            {selectField("industry", "Industry", options.data?.industries || [], "All industries")}
+            {selectField("country", "Country", options.data?.countries || [], "All countries")}
             <label className="text-xs">
-              Skills
+              Posted from
               <input
                 className={inputStyle}
-                aria-label="Skills"
-                aria-describedby="jobs-skills-help"
-                value={form.skills}
-                maxLength={300}
-                placeholder="Python, SQL"
-                onChange={(e) => setForm({ ...form, skills: e.target.value })}
+                aria-label="Posted from"
+                type="date"
+                value={form.posted_from}
+                onChange={(e) => setForm({ ...form, posted_from: e.target.value })}
               />
-              <span id="jobs-skills-help" className="mt-1 block text-[10px] text-muted-foreground">
-                Comma separated. All skills must match; JS and JavaScript are equivalent.
-              </span>
             </label>
-            {textField("location", "Location", "Bengaluru, India or Remote")}
-            {selectField(
-              "work_mode",
-              "Work arrangement",
-              ["remote", "hybrid", "onsite"],
-              "Any arrangement",
-            )}
-            {selectField(
-              "experience",
-              "Experience",
-              options.data?.experience_levels || [
-                "student",
-                "fresher",
-                "graduate",
-                "entry_level",
-                "junior",
-                "limited_experience",
-              ],
-              "Any experience",
-            )}
-            {selectField("category", "Category", options.data?.categories || [], "All categories")}
+            <label className="text-xs">
+              Posted to
+              <input
+                className={inputStyle}
+                aria-label="Posted to"
+                type="date"
+                min={form.posted_from || undefined}
+                value={form.posted_to}
+                onChange={(e) => setForm({ ...form, posted_to: e.target.value })}
+              />
+            </label>
+            <label className="text-xs">
+              Dataset availability
+              <select
+                className={inputStyle}
+                aria-label="Dataset availability"
+                value={form.availability}
+                onChange={(e) =>
+                  setForm({ ...form, availability: e.target.value as JobFilters["availability"] })
+                }
+              >
+                <option value="all">All demonstration dates</option>
+                <option value="active">Active at reference date</option>
+                <option value="expired">Expired examples</option>
+                <option value="future">Future-dated examples</option>
+              </select>
+            </label>
           </div>
-          <details className="mt-5 rounded-lg border border-border p-4">
-            <summary className="cursor-pointer text-xs text-accent">More filters</summary>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {selectField(
-                "employment_type",
-                "Employment type",
-                options.data?.employment_types || [
-                  "internship",
-                  "full_time",
-                  "contract",
-                  "apprenticeship",
-                ],
-                "Any employment type",
-              )}
-              {textField("company", "Company", "Synthetic company name", 160)}
-              {textField("role", "Role or career area", "AI, ML, Backend Developer")}
-              {selectField(
-                "location_scope",
-                "Location reach",
-                ["city", "compatible", "state", "country"],
-                "Default city scope",
-              )}
-              {selectField(
-                "category_scope",
-                "Category scope",
-                ["family", "exact"],
-                "Default family scope",
-              )}
-              {selectField(
-                "industry",
-                "Industry",
-                options.data?.industries || [],
-                "All industries",
-              )}
-              {selectField("country", "Country", options.data?.countries || [], "All countries")}
-              <label className="text-xs">
-                Posted from
-                <input
-                  className={inputStyle}
-                  aria-label="Posted from"
-                  type="date"
-                  value={form.posted_from}
-                  onChange={(e) => setForm({ ...form, posted_from: e.target.value })}
-                />
-              </label>
-              <label className="text-xs">
-                Posted to
-                <input
-                  className={inputStyle}
-                  aria-label="Posted to"
-                  type="date"
-                  min={form.posted_from || undefined}
-                  value={form.posted_to}
-                  onChange={(e) => setForm({ ...form, posted_to: e.target.value })}
-                />
-              </label>
-              <label className="text-xs">
-                Dataset availability
-                <select
-                  className={inputStyle}
-                  aria-label="Dataset availability"
-                  value={form.availability}
-                  onChange={(e) =>
-                    setForm({ ...form, availability: e.target.value as JobFilters["availability"] })
-                  }
-                >
-                  <option value="all">All demonstration dates</option>
-                  <option value="active">Active at reference date</option>
-                  <option value="expired">Expired examples</option>
-                  <option value="future">Future-dated examples</option>
-                </select>
-              </label>
-            </div>
-          </details>
-          {options.isError && (
-            <div className="mt-4">
-              <ErrorNotice error={options.error} retry={() => void options.refetch()} />
-            </div>
-          )}
-          <div className="mt-5 flex flex-wrap items-center gap-5">
-            <button className="btn-hero !py-2.5 !text-xs" type="submit">
-              <Search className="h-3.5 w-3.5" />
-              Search jobs
-            </button>
-            <button
-              className="text-xs text-muted-foreground underline"
-              type="button"
-              onClick={reset}
-            >
-              Reset filters
-            </button>
-          </div>
-        </form>
-      </Panel>
+        </details>
+        {options.isError && (
+          <ErrorNotice error={options.error} retry={() => void options.refetch()} />
+        )}
+      </form>
+      {openError ? <ErrorNotice error={openError} /> : null}
       {jobs.isPending ? (
         <Panel>
           <p role="status" aria-label="Loading jobs" className="animate-pulse text-sm">
@@ -265,11 +285,23 @@ export function JobsPage() {
         <ErrorNotice error={jobs.error} retry={() => void jobs.refetch()} />
       ) : (
         <>
-          <p role="status" className="mb-4 text-xs text-muted-foreground">
-            {jobs.data.total} demonstration {jobs.data.total === 1 ? "job" : "jobs"} · dataset{" "}
-            {jobs.data.dataset_version} · reference date {jobs.data.reference_date}
-          </p>
-          <JobFilterAudit audit={jobs.data.audit} />
+          <div className="k-results-head">
+            <p role="status" className="text-sm">
+              <b>{jobs.data.total.toLocaleString("en-US").replaceAll(",", "")}</b> demonstration{" "}
+              {jobs.data.total === 1 ? "job" : "jobs"}
+              <span className="k-subtle">
+                {" "}
+                · reference date {formatDate(jobs.data.reference_date)}
+              </span>
+            </p>
+            <WhyButton
+              label="How results were filtered"
+              title="How these results were filtered"
+              description={`Dataset ${jobs.data.dataset_version}. Every exclusion is counted and explained.`}
+            >
+              <JobFilterAudit audit={jobs.data.audit} />
+            </WhyButton>
+          </div>
           {jobs.data.warnings.map((warning) => (
             <p key={warning} className="mb-4 text-xs text-accent">
               {warning}
@@ -281,120 +313,129 @@ export function JobsPage() {
               <p className="mt-3 text-sm text-muted-foreground">
                 {jobs.data.audit?.empty_state === "no_jobs_in_dataset"
                   ? "The dataset is empty."
-                  : "Jobs exist, but these search filters exclude them. Inspect Search and filter diagnostics, adjust the location/role/work mode, or browse the whole dataset."}
+                  : "Jobs exist, but these filters exclude them. Open “How results were filtered”, adjust the location, role or work mode, or browse everything."}
               </p>
-              <button className="btn-ghost mt-5 !text-xs" type="button" onClick={reset}>
+              <button className="k-btn mt-5" type="button" onClick={reset}>
                 Browse all demo jobs
               </button>
             </Panel>
           ) : (
-            <div className="grid gap-5 lg:grid-cols-2">
-              {jobs.data.items.map((job) => (
-                <Panel key={job.id} className="min-w-0" light>
-                  <div className="mb-4 flex items-center justify-between gap-3">
-                    <BriefcaseBusiness className="h-4 w-4 text-accent" />
-                    <span className="rounded-full border border-accent/25 px-2.5 py-1 text-[9px] text-accent">
-                      Seeded / mock
-                    </span>
-                  </div>
-                  <h2 className="font-display text-2xl">{job.title}</h2>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {job.company} · {job.industry}
-                  </p>
-                  <p className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                    <MapPin className="h-3.5 w-3.5 text-accent" />
-                    {job.location}
-                    {!job.location.includes(job.country) ? `, ${job.country}` : ""} ·{" "}
-                    {human(job.work_mode)} · {human(job.employment_type)} ·{" "}
-                    {human(job.experience_level)}
-                  </p>
-                  <p className="mt-3 text-xs text-accent">
-                    {demoStatus(job, jobs.data.reference_date)}
-                  </p>
-                  <p
-                    className="mt-4 line-clamp-3 text-sm leading-relaxed text-muted-foreground"
-                    title={job.description}
+            <div className="k-job-grid">
+              {jobs.data.items.map((job) => {
+                const status = demoStatus(job, jobs.data.reference_date);
+                const shown = job.required_skills.slice(0, 4);
+                return (
+                  <section
+                    key={job.id}
+                    className={`k-job ${status === "Expired demo" ? "is-expired" : ""}`}
                   >
-                    {job.description ||
-                      "Description intentionally omitted in this demonstration record. Review the requirements below."}
-                  </p>
-                  <p className="mt-4 text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Required skills
-                  </p>
-                  <ul className="mt-2 flex flex-wrap gap-2">
-                    {job.required_skills.map((skill, index) => (
-                      <li
-                        className="rounded-md bg-secondary px-2 py-1 text-xs"
-                        key={`${skill}-${index}`}
-                      >
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                  {job.preferred_skills.length > 0 && (
-                    <p className="mt-3 text-xs text-muted-foreground">
-                      Preferred: {job.preferred_skills.join(", ")}
+                    <header className="k-job-head">
+                      <CompanyLogo company={job.company} />
+                      <div className="min-w-0 flex-1">
+                        <h2>{job.title}</h2>
+                        <p>
+                          {job.company.replace(/^Demo\s+/, "")} · {job.industry}
+                        </p>
+                      </div>
+                      <span className="k-mock">Seeded / mock</span>
+                    </header>
+                    <p className="k-job-meta">
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      {job.location}
+                      {!job.location.includes(job.country) ? `, ${job.country}` : ""}
+                      <span className="k-dot" />
+                      {human(job.work_mode)} · {human(job.employment_type)}
+                      <span className="k-dot" />
+                      {human(job.experience_level)}
                     </p>
-                  )}
-                  <details className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                    <summary className="cursor-pointer text-accent">Role details</summary>
-                    <div className="mt-3 space-y-3">
-                      <p>
-                        Department: {job.department || "Not specified"} · Company size:{" "}
-                        {job.metadata.company_size
-                          ? human(job.metadata.company_size)
-                          : "Not specified"}
-                      </p>
-                      <p>
-                        Experience: {job.experience_years_min}–{job.experience_years_max} years
-                      </p>
-                      <ul className="list-inside list-disc">
-                        {job.responsibilities.map((item, i) => (
-                          <li key={i}>{item}</li>
-                        ))}
-                      </ul>
-                      <p>Tools: {job.tools_and_technologies.join(", ") || "Not specified"}</p>
-                      <p>Education: {job.education_requirements.join(" ") || "Not specified"}</p>
-                      <p>Languages: {job.language_requirements.join(", ") || "Not specified"}</p>
-                      {job.metadata.edge_cases.length > 0 && (
-                        <p>Evaluation examples: {job.metadata.edge_cases.map(human).join(", ")}</p>
+                    <ul className="k-job-skills" aria-label="Required skills">
+                      {shown.map((skill, index) => (
+                        <li key={`${skill}-${index}`}>{skill}</li>
+                      ))}
+                      {job.required_skills.length > shown.length && (
+                        <li className="is-more">+{job.required_skills.length - shown.length}</li>
                       )}
+                    </ul>
+                    <footer className="k-job-foot">
+                      <div className="min-w-0">
+                        <strong>{compensation(job)}</strong>
+                        <span>
+                          {job.employment_type === "internship" ? "Demo stipend" : "Demo salary"} ·
+                          posted {formatDate(job.posted_date)}
+                        </span>
+                      </div>
+                      <span
+                        className={`k-job-status ${status === "Active at dataset date" ? "is-active" : ""}`}
+                      >
+                        {status}
+                      </span>
+                    </footer>
+                    <div className="k-job-actions">
+                      <details className="k-job-details">
+                        <summary>Role details</summary>
+                        <div>
+                          <p>
+                            {job.description ||
+                              "Description intentionally omitted in this demonstration record."}
+                          </p>
+                          {job.preferred_skills.length > 0 && (
+                            <p>Preferred: {job.preferred_skills.join(", ")}</p>
+                          )}
+                          <ul className="list-inside list-disc">
+                            {job.responsibilities.map((item, i) => (
+                              <li key={i}>{item}</li>
+                            ))}
+                          </ul>
+                          <p>
+                            Department: {job.department || "Not specified"} · Company size:{" "}
+                            {job.metadata.company_size
+                              ? human(job.metadata.company_size)
+                              : "Not specified"}{" "}
+                            · Experience: {job.experience_years_min}–{job.experience_years_max}{" "}
+                            years
+                          </p>
+                          <p>Tools: {job.tools_and_technologies.join(", ") || "Not specified"}</p>
+                          <p>
+                            Education: {job.education_requirements.join(" ") || "Not specified"}
+                          </p>
+                          <p>
+                            {job.closing_date
+                              ? `Demo closing: ${formatDate(job.closing_date)}`
+                              : "Closing not specified"}{" "}
+                            · Applications unavailable · placeholder URL only
+                          </p>
+                          {job.metadata.edge_cases.length > 0 && (
+                            <p>
+                              Evaluation examples: {job.metadata.edge_cases.map(human).join(", ")}
+                            </p>
+                          )}
+                        </div>
+                      </details>
+                      <button
+                        type="button"
+                        className="k-btn"
+                        disabled={busyJob === job.id}
+                        onClick={() => void openInWorkspace(job)}
+                      >
+                        {busyJob === job.id ? "Opening…" : "Open in workspace"}
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </button>
                     </div>
-                  </details>
-                  <div className="mt-5 border-t border-border pt-4 text-[11px] leading-relaxed text-muted-foreground">
-                    <p>
-                      {job.employment_type === "internship" ? "Demo stipend" : "Demo salary"}:{" "}
-                      {compensation(job)}
-                    </p>
-                    <p className="mt-1">
-                      Dataset posted date: {formatDate(job.posted_date)}
-                      {job.closing_date
-                        ? ` · Demo closing: ${formatDate(job.closing_date)}`
-                        : " · Closing not specified"}
-                    </p>
-                    <p className="mt-2">Applications unavailable · placeholder URL only</p>
-                  </div>
-                </Panel>
-              ))}
+                  </section>
+                );
+              })}
             </div>
           )}
           {jobs.data.total > 0 && (
-            <nav
-              aria-label="Job result pages"
-              className="mt-6 flex flex-wrap items-center justify-center gap-5"
-            >
-              <button
-                className="btn-ghost !text-xs"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-              >
+            <nav aria-label="Job result pages" className="k-pager">
+              <button className="k-btn" disabled={page === 1} onClick={() => setPage(page - 1)}>
                 Previous page
               </button>
               <span className="text-xs">
                 Page {page} of {Math.max(1, Math.ceil(jobs.data.total / jobs.data.page_size))}
               </span>
               <button
-                className="btn-ghost !text-xs"
+                className="k-btn"
                 disabled={page * jobs.data.page_size >= jobs.data.total}
                 onClick={() => setPage(page + 1)}
               >

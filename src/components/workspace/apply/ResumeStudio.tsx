@@ -19,6 +19,7 @@ import {
   IssueCard,
   StatusPill,
   TechnicalDetails,
+  VersionMenu,
   WhyButton,
   type Tone,
 } from "../kit";
@@ -40,6 +41,7 @@ export function ResumeStudio({ app, onChange }: { app: Application; onChange: ()
   const [selected, setSelected] = useState("");
   const [reviewed, setReviewed] = useState(false);
   const [useAI, setUseAI] = useState(false);
+  const [allowTrim, setAllowTrim] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const versions = useQuery({
@@ -73,6 +75,7 @@ export function ResumeStudio({ app, onChange }: { app: Application; onChange: ()
         input_mode: "confirmed_profile",
         use_ai: useAI,
         allow_external_processing: useAI,
+        allow_trim: allowTrim,
         regenerate_section: "all",
         edits: {},
       });
@@ -122,18 +125,13 @@ export function ResumeStudio({ app, onChange }: { app: Application; onChange: ()
         </div>
         <div className="k-studio-tools">
           {list.length > 1 && (
-            <select
-              className="k-select"
-              aria-label="Resume version"
+            <VersionMenu
+              label="Resume version"
+              versions={list}
               value={resume?.id}
-              onChange={(e) => setSelected(e.target.value)}
-            >
-              {list.map((r) => (
-                <option key={r.id} value={r.id}>
-                  Version {r.version} · {words(r.status)}
-                </option>
-              ))}
-            </select>
+              onChange={setSelected}
+              tone={(st) => TONE[st] ?? "neutral"}
+            />
           )}
           {resume && (
             <WhyButton
@@ -167,6 +165,78 @@ export function ResumeStudio({ app, onChange }: { app: Application; onChange: ()
           </DropdownMenu>
         </div>
       </div>
+
+      <ActionBar
+        note={
+          resume?.status === "attached"
+            ? "Attached. Select it in the Apply step's form to send it."
+            : "Approve the exact version you reviewed. Your original resume is never changed."
+        }
+      >
+        <fieldset disabled={busy || !!resume?.operation_active} className="contents">
+          {resume?.status === "needs_review" && (
+            <label className="k-check">
+              <input
+                type="checkbox"
+                checked={reviewed}
+                onChange={(e) => setReviewed(e.target.checked)}
+              />
+              I reviewed the facts, order and one-page PDF.
+            </label>
+          )}
+          {resume?.operation_active && (
+            <button type="button" className="k-btn" onClick={() => void act("cancel")}>
+              Cancel
+            </button>
+          )}
+          {(!resume ||
+            ["failed", "attached", "cancelled", "validation_failed"].includes(resume.status)) && (
+            <>
+              <label className="k-check">
+                <input
+                  type="checkbox"
+                  checked={useAI}
+                  onChange={(e) => setUseAI(e.target.checked)}
+                />
+                Use AI agents (Groq)
+              </label>
+              <label
+                className="k-check"
+                title="Only if layout steps cannot fit one page. The removal is listed in Why?"
+              >
+                <input
+                  type="checkbox"
+                  checked={allowTrim}
+                  onChange={(e) => setAllowTrim(e.target.checked)}
+                />
+                Allow trimming the least relevant project
+              </label>
+              <button
+                type="button"
+                className={`k-btn ${resume ? "" : "is-primary"}`}
+                onClick={() => void start()}
+              >
+                {resume ? "Create another version" : "Tailor my resume"}
+              </button>
+            </>
+          )}
+          {resume?.status === "needs_review" && (
+            <button
+              type="button"
+              className="k-btn is-primary"
+              disabled={!reviewed}
+              onClick={() => void act("approve")}
+            >
+              Approve resume
+            </button>
+          )}
+          {resume?.status === "approved" && (
+            <button type="button" className="k-btn is-primary" onClick={() => void act("attach")}>
+              Attach to application
+            </button>
+          )}
+        </fieldset>
+      </ActionBar>
 
       <div className="k-studio-grid">
         <PreviewPane
@@ -215,7 +285,8 @@ export function ResumeStudio({ app, onChange }: { app: Application; onChange: ()
               <p>
                 All internships, projects and skills are kept, so the layout overflowed after{" "}
                 {resume.data.render?.attempts.length ?? 3} attempts. Shorten the longest bullets in
-                your profile, then create another version.
+                your profile, or tick “Allow trimming the least relevant project” and create another
+                version.
               </p>
               {longest.length > 0 && (
                 <ul className="k-mini-list">
@@ -290,67 +361,6 @@ export function ResumeStudio({ app, onChange }: { app: Application; onChange: ()
           )}
         </div>
       </div>
-
-      <ActionBar
-        note={
-          resume?.status === "attached"
-            ? "Attached. Select it in the Apply step's form to send it."
-            : "Approve the exact version you reviewed. Your original resume is never changed."
-        }
-      >
-        <fieldset disabled={busy || !!resume?.operation_active} className="contents">
-          {resume?.status === "needs_review" && (
-            <label className="k-check">
-              <input
-                type="checkbox"
-                checked={reviewed}
-                onChange={(e) => setReviewed(e.target.checked)}
-              />
-              I reviewed the facts, order and one-page PDF.
-            </label>
-          )}
-          {resume?.operation_active && (
-            <button type="button" className="k-btn" onClick={() => void act("cancel")}>
-              Cancel
-            </button>
-          )}
-          {(!resume ||
-            ["failed", "attached", "cancelled", "validation_failed"].includes(resume.status)) && (
-            <>
-              <label className="k-check">
-                <input
-                  type="checkbox"
-                  checked={useAI}
-                  onChange={(e) => setUseAI(e.target.checked)}
-                />
-                Use AI agents (Groq)
-              </label>
-              <button
-                type="button"
-                className={`k-btn ${resume ? "" : "is-primary"}`}
-                onClick={() => void start()}
-              >
-                {resume ? "Create another version" : "Tailor my resume"}
-              </button>
-            </>
-          )}
-          {resume?.status === "needs_review" && (
-            <button
-              type="button"
-              className="k-btn is-primary"
-              disabled={!reviewed}
-              onClick={() => void act("approve")}
-            >
-              Approve resume
-            </button>
-          )}
-          {resume?.status === "approved" && (
-            <button type="button" className="k-btn is-primary" onClick={() => void act("attach")}>
-              Attach to application
-            </button>
-          )}
-        </fieldset>
-      </ActionBar>
     </div>
   );
 }
@@ -359,6 +369,7 @@ function ResumeWhy({ resume }: { resume: TailoredResume }) {
   const r = resume.data.report;
   const plan = r?.relevance_plan ?? resume.data.catalog?.relevance_plan;
   const q = resume.data.render?.quality;
+  const last = resume.data.render?.attempts.at(-1);
   return (
     <>
       {plan && (
@@ -402,6 +413,21 @@ function ResumeWhy({ resume }: { resume: TailoredResume }) {
                   <b>{o.title}</b> — {o.reason}
                 </span>
               </li>
+            ))}
+          </ul>
+        </DrawerSection>
+      )}
+      {(resume.data.render?.corrections?.length || last?.layout) && (
+        <DrawerSection title="Adjustments to fit one page">
+          {last?.layout && (
+            <p>
+              Final layout: {last.layout.margin_in}in margins · {last.layout.body_font_pt}pt text
+              {last.layout.merged_skills ? " · skill groups paired" : ""} · attempt {last.attempt}
+            </p>
+          )}
+          <ul className="k-list">
+            {(resume.data.render?.corrections ?? []).map((c, i) => (
+              <li key={i}>{c.reason}</li>
             ))}
           </ul>
         </DrawerSection>

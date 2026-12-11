@@ -70,7 +70,9 @@ test("expanded categories, hybrid roles, employment, country and dataset date fi
   await page.getByLabel("Category", { exact: true }).selectOption("embedded");
   await page.getByRole("button", { name: "Search jobs", exact: true }).click();
   await expect(page.getByRole("status")).not.toContainText("10000 demonstration jobs");
-  await expect(page.getByRole("heading", { level: 2 }).first()).toContainText("Embedded");
+  await expect(
+    page.locator("section.k-job").getByRole("heading", { level: 2 }).first(),
+  ).toContainText("Embedded");
   await page.getByRole("button", { name: "Reset filters" }).click();
   await page.getByLabel("Work arrangement").selectOption("hybrid");
   await page.getByText("More filters", { exact: true }).click();

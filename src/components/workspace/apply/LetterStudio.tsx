@@ -23,6 +23,7 @@ import {
   IssueCard,
   StatusPill,
   TechnicalDetails,
+  VersionMenu,
   WhyButton,
   type Tone,
 } from "../kit";
@@ -136,18 +137,13 @@ export function LetterStudio({ app, onChange }: { app: Application; onChange: ()
         </div>
         <div className="k-studio-tools">
           {list.length > 1 && (
-            <select
-              className="k-select"
-              aria-label="Letter version"
+            <VersionMenu
+              label="Letter version"
+              versions={list}
               value={letter?.id}
-              onChange={(e) => setSelected(e.target.value)}
-            >
-              {list.map((l) => (
-                <option key={l.id} value={l.id}>
-                  Version {l.version} · {words(l.status)}
-                </option>
-              ))}
-            </select>
+              onChange={setSelected}
+              tone={(st) => TONE[st] ?? "neutral"}
+            />
           )}
           {letter && (
             <WhyButton
@@ -184,6 +180,71 @@ export function LetterStudio({ app, onChange }: { app: Application; onChange: ()
           </DropdownMenu>
         </div>
       </div>
+
+      <ActionBar
+        note={
+          letter?.status === "attached"
+            ? "Attached. Select it in the Apply step's form to send it."
+            : "Nothing is sent. You approve the exact PDF before it can be attached."
+        }
+      >
+        <fieldset disabled={busy || !!letter?.operation_active} className="contents">
+          {letter?.status === "preview_ready" && (
+            <label className="k-check">
+              <input
+                type="checkbox"
+                checked={reviewed}
+                onChange={(e) => setReviewed(e.target.checked)}
+              />
+              I reviewed the letter and its PDF.
+            </label>
+          )}
+          {letter?.operation_active && (
+            <button type="button" className="k-btn" onClick={() => void act("cancel")}>
+              Cancel
+            </button>
+          )}
+          {(!letter || ["failed", "attached", "cancelled"].includes(letter.status)) && (
+            <>
+              <label className="k-check">
+                <input
+                  type="checkbox"
+                  checked={useAI}
+                  onChange={(e) => setUseAI(e.target.checked)}
+                />
+                Use AI agents (Groq)
+              </label>
+              <button
+                type="button"
+                className={`k-btn ${letter ? "" : "is-primary"}`}
+                onClick={() => void write()}
+              >
+                {letter ? "Write another version" : "Write cover letter"}
+              </button>
+            </>
+          )}
+          {canRender && (
+            <button type="button" className="k-btn is-primary" onClick={() => void act("render")}>
+              Render PDF preview
+            </button>
+          )}
+          {letter?.status === "preview_ready" && (
+            <button
+              type="button"
+              className="k-btn is-primary"
+              disabled={!reviewed}
+              onClick={() => void act("approve")}
+            >
+              Approve letter
+            </button>
+          )}
+          {letter?.status === "approved" && (
+            <button type="button" className="k-btn is-primary" onClick={() => void act("attach")}>
+              Attach to application
+            </button>
+          )}
+        </fieldset>
+      </ActionBar>
 
       <div className="k-studio-grid">
         <PreviewPane
@@ -276,71 +337,6 @@ export function LetterStudio({ app, onChange }: { app: Application; onChange: ()
           )}
         </div>
       </div>
-
-      <ActionBar
-        note={
-          letter?.status === "attached"
-            ? "Attached. Select it in the Apply step's form to send it."
-            : "Nothing is sent. You approve the exact PDF before it can be attached."
-        }
-      >
-        <fieldset disabled={busy || !!letter?.operation_active} className="contents">
-          {letter?.status === "preview_ready" && (
-            <label className="k-check">
-              <input
-                type="checkbox"
-                checked={reviewed}
-                onChange={(e) => setReviewed(e.target.checked)}
-              />
-              I reviewed the letter and its PDF.
-            </label>
-          )}
-          {letter?.operation_active && (
-            <button type="button" className="k-btn" onClick={() => void act("cancel")}>
-              Cancel
-            </button>
-          )}
-          {(!letter || ["failed", "attached", "cancelled"].includes(letter.status)) && (
-            <>
-              <label className="k-check">
-                <input
-                  type="checkbox"
-                  checked={useAI}
-                  onChange={(e) => setUseAI(e.target.checked)}
-                />
-                Use AI agents (Groq)
-              </label>
-              <button
-                type="button"
-                className={`k-btn ${letter ? "" : "is-primary"}`}
-                onClick={() => void write()}
-              >
-                {letter ? "Write another version" : "Write cover letter"}
-              </button>
-            </>
-          )}
-          {canRender && (
-            <button type="button" className="k-btn is-primary" onClick={() => void act("render")}>
-              Render PDF preview
-            </button>
-          )}
-          {letter?.status === "preview_ready" && (
-            <button
-              type="button"
-              className="k-btn is-primary"
-              disabled={!reviewed}
-              onClick={() => void act("approve")}
-            >
-              Approve letter
-            </button>
-          )}
-          {letter?.status === "approved" && (
-            <button type="button" className="k-btn is-primary" onClick={() => void act("attach")}>
-              Attach to application
-            </button>
-          )}
-        </fieldset>
-      </ActionBar>
     </div>
   );
 }

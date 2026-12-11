@@ -200,6 +200,7 @@ export type TailoredResume = {
         generated_file_exists: boolean;
         diagnostics?: string[];
         quality?: { issues: string[] };
+        layout?: { margin_in: number; body_font_pt: number; merged_skills: boolean; trimmed: boolean };
       }[];
     };
   };
@@ -214,6 +215,8 @@ export type ResumeStart = {
   base_version_id?: string;
   regenerate_section: string;
   edits: ResumeEdits;
+  /** Opt-in: omit the least relevant project if layout steps cannot fit one page. */
+  allow_trim?: boolean;
 };
 export type TailoringReadiness = {
   engine_available: boolean;
