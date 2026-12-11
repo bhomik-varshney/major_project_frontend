@@ -200,7 +200,12 @@ export type TailoredResume = {
         generated_file_exists: boolean;
         diagnostics?: string[];
         quality?: { issues: string[] };
-        layout?: { margin_in: number; body_font_pt: number; merged_skills: boolean; trimmed: boolean };
+        layout?: {
+          margin_in: number;
+          body_font_pt: number;
+          merged_skills: boolean;
+          trimmed: boolean;
+        };
       }[];
     };
   };

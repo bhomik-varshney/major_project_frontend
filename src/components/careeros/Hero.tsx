@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowDown } from "lucide-react";
 import { Constellation } from "./Constellation";
 import { Reveal, MaskedLines } from "./Reveal";
-import { DemoBadge } from "./demo";
 
 const FLOW = ["You", "Profile", "Agents", "Opportunities", "Action"];
 
@@ -25,7 +24,7 @@ export function Hero() {
       <div className="hero-glow pointer-events-none absolute inset-0" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-background" />
 
-      <div className="relative mx-auto grid w-full max-w-[110rem] items-center gap-11 px-8 sm:px-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-6 lg:px-13">
+      <div className="relative mx-auto grid w-full max-w-[110rem] items-center gap-11 px-8 sm:px-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:px-13">
         <div className="min-w-0">
           {/*
            * Publication-cover headline: two tight lines keep the column
@@ -75,11 +74,11 @@ export function Hero() {
 
           <Reveal delay={560}>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-              <Link to="/dashboard" className="btn-hero group">
+              <Link to="/dashboard" className="btn-hero hero-cta group">
                 Enter Ascendra
                 <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
               </Link>
-              <a href="#problem" className="btn-ghost group">
+              <a href="#problem" className="btn-ghost hero-cta group">
                 <ArrowDown className="h-4 w-4 transition-transform duration-500 group-hover:translate-y-0.5" />
                 See how it works
               </a>
@@ -103,9 +102,6 @@ export function Hero() {
         <Reveal delay={300}>
           <div className="min-w-0">
             <Constellation />
-            <div className="mt-6 flex justify-center">
-              <DemoBadge label="Sample profile" />
-            </div>
           </div>
         </Reveal>
       </div>

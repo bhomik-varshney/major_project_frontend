@@ -1,44 +1,113 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
+import { Briefcase, Compass, FolderGit2, Send, Sparkles, Target } from "lucide-react";
+import { DemoBadge, usePrefersReducedMotion } from "./demo";
 
 /*
- * Node positions are kept inside a 16–84% band on Y so the diamond *and* its
- * label stay within the square container — the previous y:93 pushed the
- * "Goals" label past the bottom edge.
+ * Career graph — a hexagon of the six things Ascendra reasons over, wired to
+ * "you" at the core. Geometry lives in one 0–100 coordinate space shared by
+ * the SVG (lines, honeycomb, pulses) and the HTML overlay (nodes, labels), so
+ * everything stays aligned at any size. Labels sit on solid pills, so no line
+ * ever runs through text.
  */
-const NODES = [
-  { label: "Skills", x: 50, y: 16, r: 13, depth: 54 },
-  { label: "Projects", x: 84, y: 34, r: 11, depth: 30 },
-  { label: "Experience", x: 80, y: 70, r: 12, depth: 44 },
-  { label: "Goals", x: 50, y: 84, r: 11, depth: 24 },
-  { label: "Opportunities", x: 20, y: 70, r: 12, depth: 40 },
-  { label: "Applications", x: 16, y: 34, r: 11, depth: 34 },
+type Node = {
+  label: string;
+  metric: string;
+  detail: string;
+  icon: ComponentType<{ size?: number; strokeWidth?: number }>;
+};
+
+const NODES: Node[] = [
+  {
+    label: "Skills",
+    metric: "36 confirmed",
+    detail:
+      "Read from your resume and confirmed by you. Rarer skills weigh more in every fit score.",
+    icon: Sparkles,
+  },
+  {
+    label: "Projects",
+    metric: "4 projects",
+    detail: "Matched to job responsibilities and reordered for each tailored resume.",
+    icon: FolderGit2,
+  },
+  {
+    label: "Experience",
+    metric: "2 roles",
+    detail: "Dated work sets the experience part of a match. Nothing is invented.",
+    icon: Briefcase,
+  },
+  {
+    label: "Goals",
+    metric: "AI Engineer",
+    detail: "Preferred roles and places steer the ranking toward where you want to go.",
+    icon: Target,
+  },
+  {
+    label: "Opportunities",
+    metric: "1,034 ranked",
+    detail: "Every listing is scored on evidence. Open any score to see exactly why.",
+    icon: Compass,
+  },
+  {
+    label: "Applications",
+    metric: "3 in progress",
+    detail: "Prepared through MCP, reviewed by you, then tracked through to the offer.",
+    icon: Send,
+  },
 ];
 
-/* Deterministic particle field — identical on server and client (no hydration drift). */
-const PARTICLES = Array.from({ length: 22 }, (_, i) => ({
-  left: (i * 37.5) % 100,
-  top: (i * 61.7) % 100,
-  size: i % 5 === 0 ? 2.5 : 1.5,
-  delay: (i % 9) * 0.4,
-}));
+const C = 50;
+const R = 35; // node ring radius in viewBox units
+// The core hexagon is 19 units wide (19cqw in CSS); a pointy-top hexagon's
+// circumradius is width / sqrt(3).
+const CORE_W = 19;
+const CORE_R = CORE_W / Math.sqrt(3);
+// Pointy-top hexagon: Skills at the top, Goals at the bottom.
+const POINTS = NODES.map((_, i) => {
+  const a = ((-90 + i * 60) * Math.PI) / 180;
+  return { x: +(C + R * Math.cos(a)).toFixed(3), y: +(C + R * Math.sin(a)).toFixed(3) };
+});
+const hexPath = (r: number, cx = C, cy = C, rot = -90) =>
+  Array.from({ length: 6 }, (_, i) => {
+    const a = ((rot + i * 60) * Math.PI) / 180;
+    return `${i ? "L" : "M"}${(cx + r * Math.cos(a)).toFixed(3)} ${(cy + r * Math.sin(a)).toFixed(3)}`;
+  }).join(" ") + " Z";
 
-/**
- * Career constellation — layered 2.5D with gentle mouse parallax.
- *
- * Deliberately avoids `backdrop-filter` anywhere inside the 3D context: a
- * backdrop filter inside `preserve-3d` forces the compositor to re-rasterize a
- * transformed layer, which tears into visible RGB smears on WebKit. Solid and
- * gradient fills give the same glass read without that cost.
- */
+/* Faint honeycomb backdrop (flat-top cells), deterministic for SSR. */
+const HONEY = (() => {
+  const cells: string[] = [];
+  const s = 4.2; // cell radius
+  const w = s * 1.5;
+  const h = s * Math.sqrt(3);
+  for (let col = -1; col * w < 104; col++) {
+    for (let row = -1; row * h < 104; row++) {
+      const x = col * w;
+      const y = row * h + (col % 2 ? h / 2 : 0);
+      if (Math.hypot(x - C, y - C) < 47) cells.push(hexPath(s * 0.92, x, y, 0));
+    }
+  }
+  return cells.join(" ");
+})();
+
 export function Constellation() {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const reduced = usePrefersReducedMotion();
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  // SMIL pulses render only after mount (and never with reduced motion).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (reduced || paused) return;
+    const id = window.setInterval(() => setActive((i) => (i + 1) % NODES.length), 3200);
+    return () => window.clearInterval(id);
+  }, [reduced, paused]);
 
   useEffect(() => {
     const el = wrapRef.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
+    if (!el || reduced) return;
     let raf = 0;
     let next = { x: 0, y: 0 };
     const apply = () => {
@@ -47,172 +116,142 @@ export function Constellation() {
     };
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      // Clamp so the tilt eases off rather than snapping at the edges.
       const px = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
       const py = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
       next = { x: px, y: py };
       if (!raf) raf = requestAnimationFrame(apply);
     };
-    const onLeave = () => {
-      next = { x: 0, y: 0 };
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-
     window.addEventListener("pointermove", onMove, { passive: true });
-    el.addEventListener("pointerleave", onLeave);
     return () => {
       window.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [reduced]);
+
+  const node = NODES[active]!;
+  const Icon = node.icon;
 
   return (
-    <div
-      ref={wrapRef}
-      className="relative mx-auto aspect-square w-full max-w-[540px] select-none"
-      style={{ perspective: "1200px" }}
-      aria-hidden="true"
-    >
-      {/*
-       * Ambient bloom sits OUTSIDE the 3D context so it never re-rasterizes.
-       * Kept tight and low-opacity so it pools behind the core rather than
-       * washing the whole diagram flat.
-       */}
+    <div className="cg" aria-hidden="true">
       <div
-        className="pointer-events-none absolute inset-[26%] rounded-full opacity-60 blur-2xl"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 50%, oklch(0.38 0.128 19 / 0.5), transparent 70%)",
-        }}
-      />
-
-      <div
-        className="absolute inset-0 transition-transform duration-700 ease-out"
-        style={{
-          transform: `rotateX(${-tilt.y * 9}deg) rotateY(${tilt.x * 11}deg)`,
-          transformStyle: "preserve-3d",
-        }}
+        ref={wrapRef}
+        className="cg-stage"
+        onPointerLeave={() => setPaused(false)}
+        style={{ perspective: "1200px" }}
       >
-        {/* Orbital rings — subtle, varied weights for depth. */}
-        <div className="animate-orbit absolute inset-[6%] rounded-full border border-border/70" />
+        <div className="cg-bloom" />
         <div
-          className="animate-orbit absolute inset-[21%] rounded-full border border-primary/35"
-          style={{ animationDirection: "reverse", animationDuration: "30s" }}
-        />
-        <div className="absolute inset-[36%] rounded-full border border-accent/15" />
-
-        {/* Connections */}
-        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible">
-          {/* Perimeter arcs first, so spokes read on top. */}
-          {NODES.map((n, i) => {
-            const m = NODES[(i + 1) % NODES.length]!;
-            return (
-              <line
-                key={`arc-${n.label}`}
-                x1={n.x}
-                y1={n.y}
-                x2={m.x}
-                y2={m.y}
-                stroke="var(--rose-gold)"
-                strokeOpacity="0.22"
-                strokeWidth="1"
-                vectorEffect="non-scaling-stroke"
-              />
-            );
-          })}
-          {NODES.map((n, i) => (
-            <line
-              key={n.label}
-              x1="50"
-              y1="50"
-              x2={n.x}
-              y2={n.y}
-              stroke="var(--rose)"
-              strokeOpacity="0.5"
-              strokeWidth="1.1"
-              vectorEffect="non-scaling-stroke"
-              className="animate-dash"
-              style={{ animationDelay: `${i * 0.4}s` }}
-            />
-          ))}
-        </svg>
-
-        {/* Central node — solid gradient, no backdrop-filter. */}
-        <div
-          className="absolute left-1/2 top-1/2"
-          style={{ transform: "translate3d(-50%,-50%,70px)" }}
+          className="cg-plane"
+          style={{ transform: `rotateX(${-tilt.y * 8}deg) rotateY(${tilt.x * 10}deg)` }}
         >
-          <div className="relative grid h-20 w-20 rotate-45 place-items-center rounded-[22px] border border-accent/55 md:h-24 md:w-24">
-            <div
-              className="absolute inset-0 rounded-[22px]"
-              style={{
-                background:
-                  "linear-gradient(145deg, oklch(0.46 0.14 12 / 0.95), oklch(0.24 0.05 350 / 0.9))",
-                boxShadow:
-                  "inset 0 1px 0 oklch(1 0 0 / 0.22), inset 0 0 30px -8px oklch(0.74 0.108 5 / 0.5), 0 24px 55px -18px oklch(0.38 0.128 19 / 0.95)",
-              }}
-            />
-            {/* Counter-rotate so the label stays upright inside the tilted core. */}
-            <span className="relative -rotate-45 font-display text-xl tracking-[0.06em] text-on-primary md:text-2xl">
-              YOU
+          <svg viewBox="0 0 100 100" className="cg-svg">
+            <defs>
+              <radialGradient id="cg-fade" cx="50%" cy="50%" r="50%">
+                <stop offset="0.35" stopColor="#fff" stopOpacity="1" />
+                <stop offset="1" stopColor="#fff" stopOpacity="0" />
+              </radialGradient>
+              <mask id="cg-honey-mask">
+                <rect width="100" height="100" fill="url(#cg-fade)" />
+              </mask>
+              {/* userSpaceOnUse: vertical spokes have a zero-width bounding box, which
+                  would make an objectBoundingBox gradient paint nothing. */}
+              <linearGradient
+                id="cg-spoke"
+                gradientUnits="userSpaceOnUse"
+                x1="15"
+                y1="15"
+                x2="85"
+                y2="85"
+              >
+                <stop offset="0" stopColor="var(--rose-gold)" />
+                <stop offset="1" stopColor="var(--rose)" />
+              </linearGradient>
+            </defs>
+            <path d={HONEY} className="cg-honey" mask="url(#cg-honey-mask)" />
+            <path d={hexPath(R + 9)} className="cg-ring cg-ring-outer" />
+            <path d={hexPath(R)} className="cg-ring" />
+            {/* Bezel that hugs the YOU core (core circumradius = CORE_R). */}
+            <path d={hexPath(CORE_R + 2.6)} className="cg-ring cg-ring-inner" />
+            {POINTS.map((p, i) => (
+              <line
+                key={NODES[i]!.label}
+                x1={C}
+                y1={C}
+                x2={p.x}
+                y2={p.y}
+                className={`cg-spoke ${i === active ? "is-active" : ""}`}
+              />
+            ))}
+            {mounted &&
+              !reduced &&
+              POINTS.map((p, i) => (
+                <circle key={`pulse-${i}`} r="0.75" className="cg-pulse">
+                  <animateMotion
+                    dur="2.8s"
+                    begin={`${i * 0.47}s`}
+                    repeatCount="indefinite"
+                    path={`M${p.x} ${p.y} L${C} ${C}`}
+                    keyPoints="0;1"
+                    keyTimes="0;1"
+                    calcMode="spline"
+                    keySplines="0.4 0 0.2 1"
+                  />
+                  <animate
+                    attributeName="opacity"
+                    values="0;1;1;0"
+                    keyTimes="0;0.15;0.8;1"
+                    dur="2.8s"
+                    begin={`${i * 0.47}s`}
+                    repeatCount="indefinite"
+                  />
+                </circle>
+              ))}
+          </svg>
+
+          <div className="cg-core" style={{ left: "50%", top: "50%" }}>
+            <span className="cg-core-halo" />
+            <span className="cg-core-hex">
+              <span className="cg-core-label">YOU</span>
             </span>
           </div>
-        </div>
 
-        {/*
-         * Two nested elements per node: the outer one owns the 3D placement,
-         * the inner one owns the float animation. Sharing one element would
-         * make the keyframes overwrite the translate3d depth.
-         */}
-        {NODES.map((n, i) => (
-          <div
-            key={n.label}
-            className="absolute left-0 top-0"
-            style={{
-              left: `${n.x}%`,
-              top: `${n.y}%`,
-              transform: `translate3d(-50%,-50%,${n.depth}px)`,
-            }}
-          >
-            <div
-              className="animate-float flex flex-col items-center gap-2.5"
-              style={{
-                animationDelay: `${i * 0.7}s`,
-                animationDuration: `${7 + (i % 3)}s`,
-              }}
-            >
-              <span
-                className="block rotate-45 rounded-[5px] border border-accent/70"
-                style={{
-                  width: n.r * 2,
-                  height: n.r * 2,
-                  background:
-                    "linear-gradient(145deg, oklch(0.8 0.11 5 / 0.9), oklch(0.42 0.13 15 / 0.85))",
-                  boxShadow: "0 0 26px -4px var(--rose), inset 0 1px 0 oklch(1 0 0 / 0.35)",
+          {NODES.map((n, i) => {
+            const p = POINTS[i]!;
+            const NodeIcon = n.icon;
+            return (
+              <div
+                key={n.label}
+                className={`cg-node ${i === active ? "is-active" : ""}`}
+                style={{ left: `${p.x}%`, top: `${p.y}%` }}
+                onPointerEnter={() => {
+                  setActive(i);
+                  setPaused(true);
                 }}
-              />
-              <span className="whitespace-nowrap text-[9px] uppercase tracking-[0.18em] text-muted-foreground/85">
-                {n.label}
-              </span>
-            </div>
-          </div>
-        ))}
+              >
+                <span className="cg-hex">
+                  <span className="cg-hex-inner">
+                    <NodeIcon size={18} strokeWidth={1.6} />
+                  </span>
+                </span>
+                <span className="cg-label">{n.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
-        {/* Particles */}
-        {PARTICLES.map((p, i) => (
-          <span
-            key={i}
-            className="animate-pulse-soft absolute rounded-full bg-accent"
-            style={{
-              left: `${p.left}%`,
-              top: `${p.top}%`,
-              width: p.size,
-              height: p.size,
-              animationDelay: `${p.delay}s`,
-            }}
-          />
-        ))}
+      <div className="cg-caption" key={node.label}>
+        <span className="cg-caption-icon">
+          <Icon size={16} strokeWidth={1.7} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="cg-caption-head">
+            <strong>{node.label}</strong>
+            <span>{node.metric}</span>
+            <DemoBadge label="Sample" className="cg-caption-badge" />
+          </p>
+          <p className="cg-caption-text">{node.detail}</p>
+        </div>
       </div>
     </div>
   );

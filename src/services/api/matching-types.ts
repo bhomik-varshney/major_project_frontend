@@ -70,7 +70,9 @@ export type SkillMapping = {
   source_path: string;
   candidate_evidence?: { original: string; normalized: string; source_path: string }[];
   reason?: string;
-  match_type?: "exact" | "synonym";
+  match_type?: "exact" | "synonym" | "implied";
+  /** Rarity weight of this skill over the job dataset (scoring v3+). */
+  weight?: number;
 };
 export type MatchComponent = {
   score: number | null;
@@ -93,6 +95,7 @@ export type RankedMatch = {
     interpretation?: string;
     bin_examples?: number;
     raw_range?: number[];
+    caveat?: string;
   };
   retrieval?: { method_ranks?: Record<string, number>; fusion_score?: number };
   method_scores?: Record<string, number | null>;
@@ -105,6 +108,13 @@ export type RankedMatch = {
     uncertainty_ceiling: number;
     formula: string;
     semantic_fallback: boolean;
+    weights_version?: string;
+    /** v3+: text similarity scaled relative to the best match among the jobs compared. */
+    text_scaling?: {
+      method?: string;
+      reference?: Record<string, number | null> | null;
+      raw?: Record<string, number | null>;
+    };
   };
   matched_required: SkillMapping[];
   missing_required: SkillMapping[];

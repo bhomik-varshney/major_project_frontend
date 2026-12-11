@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { FileText, Loader2 } from "lucide-react";
+import { FileText, Loader2, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 /** Loads a private image (rendered PDF page) and shows it on a paper-like stage. */
 export function PreviewPane({
@@ -19,6 +20,8 @@ export function PreviewPane({
 }) {
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
+  const [enlarged, setEnlarged] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   useEffect(() => {
     if (!identity || !load) {
       setUrl("");
@@ -58,7 +61,45 @@ export function PreviewPane({
         ) : url ? (
           <figure>
             {banner && <figcaption>{banner}</figcaption>}
-            <img src={url} alt={label} />
+            <button
+              type="button"
+              className="k-preview-open"
+              onClick={() => {
+                setZoomed(false);
+                setEnlarged(true);
+              }}
+              aria-label={`Enlarge ${label.toLowerCase()}`}
+            >
+              <img src={url} alt={label} />
+              <span className="k-preview-zoom" aria-hidden="true">
+                <Maximize2 size={13} />
+                Enlarge
+              </span>
+            </button>
+            <Dialog open={enlarged} onOpenChange={setEnlarged}>
+              <DialogContent className="k-lightbox">
+                <div className="k-lightbox-head">
+                  <div>
+                    <DialogTitle className="text-sm font-medium">{label}</DialogTitle>
+                    <DialogDescription className="text-xs">
+                      Exactly what the PDF page looks like. Press Esc to close.
+                    </DialogDescription>
+                  </div>
+                  <button
+                    type="button"
+                    className="k-btn"
+                    onClick={() => setZoomed((z) => !z)}
+                    aria-pressed={zoomed}
+                  >
+                    {zoomed ? <ZoomOut size={13} /> : <ZoomIn size={13} />}
+                    {zoomed ? "Fit to screen" : "Zoom in"}
+                  </button>
+                </div>
+                <div className={`k-lightbox-stage ${zoomed ? "is-zoomed" : ""}`}>
+                  <img src={url} alt={`${label}, enlarged`} />
+                </div>
+              </DialogContent>
+            </Dialog>
           </figure>
         ) : (
           <div className="k-preview-empty">

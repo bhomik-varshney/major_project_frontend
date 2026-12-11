@@ -429,17 +429,32 @@ html:has(.career-workspace) {
 }
 
 /* Collapsible sidebar rail (desktop only). */
-.career-rail-toggle {
-  width: 30px;
-  height: 30px;
+/* Small tab on the sidebar's edge (desktop only). */
+.career-rail-edge {
+  position: fixed;
+  top: 36px;
+  left: 221px;
+  z-index: 55;
+  width: 22px;
+  height: 22px;
   place-items: center;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 999px;
   color: var(--muted-foreground);
+  background: var(--background);
+  box-shadow: 0 2px 8px -3px rgb(0 0 0 / 45%);
+  transition:
+    left 0.22s ease,
+    color 0.2s,
+    border-color 0.2s;
 }
-.career-rail-toggle:hover {
-  color: var(--foreground);
-  border-color: color-mix(in oklch, var(--rose) 35%, transparent);
+.career-rail-edge:hover,
+.career-rail-edge:focus-visible {
+  color: var(--rose);
+  border-color: color-mix(in oklch, var(--rose) 50%, transparent);
+}
+.career-workspace.is-rail .career-rail-edge {
+  left: 61px;
 }
 @media (min-width: 1024px) {
   /* Animate only on desktop: crossing the breakpoint must not leave a sliding margin. */
@@ -462,8 +477,7 @@ html:has(.career-workspace) {
     display: none;
   }
   .career-workspace.is-rail .career-sidebar-head {
-    flex-direction: column;
-    gap: 14px;
+    justify-content: center;
   }
   .career-workspace.is-rail .career-sidebar nav {
     margin-top: 22px;

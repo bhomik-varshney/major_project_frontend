@@ -12,8 +12,7 @@ import {
   FileText,
   LayoutDashboard,
   Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
+  ChevronLeft,
   Settings2,
   ShieldCheck,
   Sparkles,
@@ -141,21 +140,25 @@ export function WorkspaceLayout() {
           onClick={() => setOpen(false)}
         />
       )}
+      <button
+        type="button"
+        className="career-rail-edge hidden lg:grid"
+        onClick={toggleRail}
+        aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
+        title={rail ? "Expand sidebar" : "Collapse sidebar"}
+      >
+        {rail ? (
+          <ChevronRight size={13} strokeWidth={2.2} aria-hidden="true" />
+        ) : (
+          <ChevronLeft size={13} strokeWidth={2.2} aria-hidden="true" />
+        )}
+      </button>
       <aside className={`career-sidebar ${open ? "is-open" : ""}`}>
         <div className="career-sidebar-head flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3" aria-label="Ascendra home">
             <AscendraMark size="workspace" />
             <span className="rail-hide font-display text-2xl tracking-tight">Ascendra</span>
           </Link>
-          <button
-            type="button"
-            className="career-rail-toggle hidden lg:grid"
-            onClick={toggleRail}
-            aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
-            title={rail ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            {rail ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-          </button>
           <button
             className="p-2 lg:hidden"
             aria-label="Close navigation"

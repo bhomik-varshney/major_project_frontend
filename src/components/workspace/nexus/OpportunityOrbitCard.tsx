@@ -3,11 +3,12 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, MapPin, Plus, ShieldCheck } from "lucide-react";
 import type { RankedMatch } from "@/services/api/matching-types";
 import { ContextPopover } from "./ContextPopover";
+import { fitBand, fitScore } from "../fit";
 
 export function OpportunityOrbitCard({ match, runId }: { match: RankedMatch; runId: string }) {
   const [open, setOpen] = useState(false);
   const skills = match.matched_required.concat(match.matched_preferred);
-  const pct = match.match_percentage;
+  const band = fitBand(match.hybrid_score);
   return (
     <article className="nexus-opportunity">
       <div className="nexus-opportunity-meta">
@@ -15,9 +16,7 @@ export function OpportunityOrbitCard({ match, runId }: { match: RankedMatch; run
           0{match.rank} / {match.job.company}
         </span>
         <span className="nexus-score">
-          {pct != null
-            ? `${Number(pct.toFixed(1))}% match`
-            : `${match.hybrid_score.toFixed(1)} / 100 hybrid`}
+          {fitScore(match.hybrid_score)} / 100 · {band.label}
         </span>
       </div>
       <h3>{match.job.title}</h3>
@@ -69,16 +68,10 @@ export function OpportunityOrbitCard({ match, runId }: { match: RankedMatch; run
       >
         <div className="nexus-detail-callout">
           <strong>
-            {pct != null
-              ? `${Number(pct.toFixed(1))}% match estimate`
-              : `Hybrid score ${match.hybrid_score.toFixed(1)} / 100`}
+            Fit score {fitScore(match.hybrid_score)} / 100 · {band.label}
           </strong>
           <p>{match.explanation || "Review the recorded score components below."}</p>
-          {pct == null && (
-            <small>
-              This hybrid similarity score is not a calibrated probability of being hired.
-            </small>
-          )}
+          <small>This evidence score is not a probability of being hired.</small>
         </div>
         <h3>Matching profile evidence</h3>
         <ul className="nexus-detail-list">

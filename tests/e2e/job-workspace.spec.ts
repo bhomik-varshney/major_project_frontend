@@ -74,6 +74,14 @@ test("resume and cover letter are tailored, previewed, approved and attached wit
   await expect(page.getByRole("img", { name: "Tailored resume preview" })).toBeVisible({
     timeout: 120000,
   });
+  // The page preview opens enlarged in a dialog, can zoom, and closes with Escape.
+  await page.getByRole("button", { name: "Enlarge tailored resume preview" }).click();
+  const enlarged = page.getByRole("dialog");
+  await expect(enlarged.getByRole("img", { name: /enlarged$/ })).toBeVisible();
+  await enlarged.getByRole("button", { name: "Zoom in" }).click();
+  await expect(enlarged.getByRole("button", { name: "Fit to screen" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(enlarged).toHaveCount(0);
   await page.getByLabel("I reviewed the facts, order and one-page PDF.").check();
   await page.getByRole("button", { name: "Approve resume" }).click();
   await page.getByRole("button", { name: "Attach to application" }).click();
@@ -124,4 +132,27 @@ test("an overflowing resume shows its draft and the next step instead of an empt
   await expect(page.getByRole("img", { name: "Tailored resume preview" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Approve resume" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Edit bullets in profile" })).toBeVisible();
+});
+
+test("switching steps keeps the scroll position instead of jumping to the top", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const { job, app } = await seed(page);
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.goto(`/opportunities?job=${job.id}&application=${app.id}&step=gaps`);
+  const list = steps(page);
+  await expect(list).toBeVisible();
+  // Put the stepper near the top of the viewport, i.e. the page is scrolled down.
+  await list.evaluate((el) =>
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 40),
+  );
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(100);
+  for (const name of [/Resume/, /Letter/, /Apply/, /Track/, /Fit/]) {
+    await list.getByRole("button", { name }).click();
+    await expect(page).toHaveURL(/step=/);
+    await page.waitForTimeout(300);
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(5);
+  }
 });

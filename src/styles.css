@@ -694,11 +694,15 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  /* Light falls on the glyph only (masked by the mark itself): no pale square haze. */
   background: radial-gradient(
     circle at var(--ascendra-light-x) var(--ascendra-light-y),
-    rgb(255 240 239 / 40%),
-    transparent 52%
+    color-mix(in oklch, var(--rose-gold) 70%, transparent),
+    transparent 60%
   );
+  -webkit-mask: url("/file.svg") center / cover no-repeat;
+  mask: url("/file.svg") center / cover no-repeat;
+  mix-blend-mode: screen;
   opacity: 0;
   pointer-events: none;
   transform: translateZ(13px);
@@ -707,7 +711,7 @@
 
 .ascendra-mark:hover .ascendra-mark__surface,
 a:focus-visible .ascendra-mark__surface {
-  filter: drop-shadow(0 8px 10px rgb(212 109 146 / 20%));
+  filter: drop-shadow(0 6px 8px rgb(123 30 43 / 28%));
 }
 
 .ascendra-mark:hover .ascendra-mark__shine,
@@ -762,4 +766,267 @@ a:focus-visible .ascendra-mark__shine {
   html {
     scroll-behavior: auto;
   }
+}
+
+/* ---------- Hero career graph (components/careeros/Constellation.tsx) ---------- */
+.cg {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: 100%;
+}
+.cg-stage {
+  /* Sizes below use cqw (1% of this square), so the core and nodes land exactly
+     on the SVG coordinates in every engine. Height-capped so the whole hero,
+     caption included, fits on one screen. */
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: clamp(300px, calc(100dvh - 290px), 560px);
+  aspect-ratio: 1;
+  user-select: none;
+}
+.cg-bloom {
+  position: absolute;
+  inset: 24%;
+  border-radius: 50%;
+  background: radial-gradient(circle, oklch(0.38 0.128 19 / 0.55), transparent 70%);
+  filter: blur(28px);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.cg-plane {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cg-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cg-honey {
+  fill: none;
+  stroke: var(--rose-gold);
+  stroke-opacity: 0.07;
+  stroke-width: 0.18;
+}
+.cg-ring {
+  fill: none;
+  stroke: var(--rose-gold);
+  stroke-opacity: 0.22;
+  stroke-width: 0.25;
+}
+.cg-ring-outer {
+  stroke-opacity: 0.1;
+  stroke-dasharray: 0.6 1.4;
+  transform-origin: 50% 50%;
+  animation: orbit-spin 90s linear infinite;
+}
+.cg-ring-inner {
+  stroke: var(--rose);
+  stroke-opacity: 0.45;
+  stroke-width: 0.35;
+}
+.cg-spoke {
+  stroke: var(--rose);
+  stroke-opacity: 0.42;
+  stroke-width: 0.3;
+  transition:
+    stroke-opacity 0.4s,
+    stroke-width 0.4s;
+}
+.cg-spoke.is-active {
+  stroke: url(#cg-spoke);
+  stroke-opacity: 0.95;
+  stroke-width: 0.5;
+}
+.cg-pulse {
+  fill: var(--rose-gold);
+  filter: drop-shadow(0 0 1.2px var(--rose));
+}
+
+.cg-core,
+.cg-node {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+}
+.cg-core {
+  /* Must equal CORE_W in Constellation.tsx so the bezel ring fits exactly. */
+  width: 19cqw;
+}
+.cg-core-hex {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 0.866;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(160deg, var(--rose-gold), var(--rose) 40%, var(--burgundy));
+}
+.cg-core-hex::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  clip-path: inherit;
+  background:
+    radial-gradient(circle at 50% 30%, oklch(0.6 0.15 10 / 0.55), transparent 65%),
+    linear-gradient(160deg, oklch(0.42 0.14 12), oklch(0.2 0.05 350));
+}
+.cg-core-label {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.2vw, 24px);
+  letter-spacing: 0.08em;
+  color: var(--on-primary);
+}
+.cg-core-halo {
+  /* soft breathing halo, centred on the core */
+  position: absolute;
+  inset: -28%;
+  border-radius: 50%;
+  background: radial-gradient(circle, oklch(0.74 0.108 5 / 0.35), transparent 65%);
+  animation: pulse-soft 4s ease-in-out infinite;
+}
+
+.cg-node {
+  width: clamp(34px, 10.5cqw, 56px);
+  cursor: default;
+}
+.cg-hex {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.1547;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: color-mix(in oklch, var(--rose) 55%, transparent);
+  transition:
+    background 0.35s,
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cg-hex-inner {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 3px);
+  height: calc(100% - 3px);
+  clip-path: inherit;
+  color: var(--rose-gold);
+  background: linear-gradient(160deg, oklch(0.3 0.06 355), oklch(0.17 0.025 340));
+  transition:
+    background 0.35s,
+    color 0.35s;
+}
+.cg-label {
+  /* Below the hexagon, centred on it, outside the node's box. */
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  background: var(--background);
+  transition:
+    color 0.35s,
+    border-color 0.35s;
+}
+.cg-node.is-active .cg-hex {
+  background: linear-gradient(160deg, var(--rose-gold), var(--rose));
+  transform: scale(1.14);
+}
+.cg-node.is-active .cg-hex-inner {
+  color: var(--on-primary);
+  background: linear-gradient(160deg, oklch(0.55 0.15 10), oklch(0.32 0.12 15));
+}
+.cg-node.is-active .cg-label {
+  color: var(--foreground);
+  border-color: color-mix(in oklch, var(--rose) 55%, transparent);
+}
+
+.cg-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(100%, 360px);
+  min-height: 64px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: color-mix(in oklch, var(--card) 70%, transparent);
+  animation: cg-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes cg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cg-caption-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--rose-gold);
+  background: color-mix(in oklch, var(--rose) 14%, transparent);
+}
+.cg-caption-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 12.5px;
+}
+.cg-caption-head strong {
+  font-weight: 600;
+}
+.cg-caption-head > span:not(.cg-caption-badge) {
+  font-size: 11.5px;
+  color: var(--rose);
+}
+.cg-caption-text {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.cg-caption-badge {
+  margin-left: auto;
+  padding: 1px 7px !important;
+  font-size: 8.5px !important;
+  letter-spacing: 0.14em !important;
+}
+@media (max-width: 520px) {
+  .cg-label {
+    padding: 2px 7px;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-ring-outer,
+  .cg-core-halo,
+  .cg-caption {
+    animation: none;
+  }
+}
+
+/* Landing hero calls to action: a step smaller than the default hero buttons. */
+.hero-cta {
+  padding: 0.78rem 1.5rem;
+  font-size: 0.875rem;
 }

@@ -26,6 +26,7 @@ import { TrackStep } from "./apply/TrackStep";
 import { StartApplication } from "./apply/StartApplication";
 import { useApplication } from "./apply/useApplication";
 import { CompanyLogo } from "./CompanyLogo";
+import { fitBand, fitScore } from "./fit";
 import { ResumeStudio } from "./apply/ResumeStudio";
 import { LetterStudio } from "./apply/LetterStudio";
 
@@ -51,10 +52,7 @@ const submittedStatuses = [
   "closed",
 ];
 const approvedDoc = (status?: string) => !!status && ["approved", "attached"].includes(status);
-const score = (m: RankedMatch) =>
-  m.match_percentage != null
-    ? `${Number(m.match_percentage.toFixed(1))}%`
-    : `${m.hybrid_score.toFixed(1)}`;
+const score = (m: RankedMatch) => fitScore(m.hybrid_score);
 const pretty = (s: string) => s.replaceAll("_", " ");
 const sentence = (s: string) => {
   const text = pretty(s);
@@ -305,9 +303,7 @@ export function OpportunityWorkspace({
                       #{m.rank} · {m.job.company} · {m.job.location || "Location not supplied"}
                     </span>
                     <span className="ow-bar" aria-hidden="true">
-                      <i
-                        style={{ width: `${Math.min(100, m.match_percentage ?? m.hybrid_score)}%` }}
-                      />
+                      <i style={{ width: `${Math.min(100, m.hybrid_score)}%` }} />
                     </span>
                     {m.missing_required.length > 0 && (
                       <span className="ow-job-gap">
@@ -448,6 +444,8 @@ function JobDetail({
         step: next,
       },
       replace: true,
+      // Switching steps stays in place; the router would otherwise jump to the top.
+      resetScroll: false,
     });
   };
 
@@ -569,9 +567,7 @@ function JobDetail({
           {fromRun && (
             <div className="ow-head-score">
               <strong>{score(fromRun)}</strong>
-              <span>
-                {fromRun.match_percentage != null ? "match estimate" : "hybrid score / 100"}
-              </span>
+              <span>{fitBand(fromRun.hybrid_score).label} · score / 100</span>
             </div>
           )}
           <button

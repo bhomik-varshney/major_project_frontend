@@ -50,31 +50,25 @@ test("full matching workflow exposes scores, evidence, bookmarks, audit, paginat
   const first = cards.first();
   await first.scrollIntoViewIfNeeded();
   await page.screenshot({ path: "/private/tmp/retrieval-recommendations-desktop.png" });
-  await expect(first.getByText("Experimental match estimate", { exact: true })).toBeVisible();
-  await expect(first.getByText(/^Raw hybrid .*Baseline /)).toBeVisible();
-  await first.getByText("Score breakdown", { exact: true }).click();
-  await expect(first.getByText("Final = max", { exact: false })).toBeVisible();
-  await expect(first.getByLabel("Independent retrieval scores")).toContainText("bm25");
-  await expect(first.getByLabel("Independent retrieval scores")).toContainText(
+  // Headline is the transparent fit score with a band; details live in the Why drawer.
+  await expect(first.getByLabel(/^Fit score \d+ out of 100$/)).toBeVisible();
+  await expect(first.getByText(/^(Strong|Good|Partial|Weak) fit$/)).toBeVisible();
+  await expect(first.getByRole("img", { name: /logo \(mock\)$/ })).toBeVisible();
+  await expect(first.getByText("Experimental match estimate", { exact: true })).toHaveCount(0);
+  await first.getByRole("button", { name: "Why this score?" }).click();
+  const why = page.getByRole("dialog");
+  await expect(why.getByText("Final = max", { exact: false })).toBeVisible();
+  await expect(why.getByLabel("Independent retrieval scores")).toContainText("bm25");
+  await expect(why.getByLabel("Independent retrieval scores")).toContainText(
     "word2vec: Unavailable",
   );
-  await first.getByText("How the displayed percentage is calibrated", { exact: true }).click();
-  await expect(
-    first.locator("p").filter({ hasText: "Empirical synthetic relevance frequency" }),
-  ).toBeVisible();
-  await first.getByText("Why this match · evidence and considerations", { exact: true }).click();
-  await expect(first.getByText("Scores are comparison heuristics", { exact: false })).toBeVisible();
-  await first.getByText("Job details", { exact: true }).click();
-  await expect(first.getByText("This is synthetic project data.", { exact: false })).toBeVisible();
-  await first.getByText("Inspect normalized job and skill mappings", { exact: true }).click();
-  await expect(
-    first
-      .locator("details")
-      .filter({
-        has: page.locator("summary", { hasText: "Inspect normalized job and skill mappings" }),
-      })
-      .locator("pre"),
-  ).toContainText("required_skills");
+  await expect(why.getByText("Experimental calibrated estimate", { exact: true })).toBeVisible();
+  await expect(why.getByText("Scores are comparison heuristics", { exact: false })).toBeVisible();
+  await expect(why.getByText("This is synthetic project data.", { exact: false })).toBeVisible();
+  await why.getByText("Normalized job and skill mappings", { exact: true }).click();
+  await expect(why.getByLabel("Normalized job and skill mappings")).toContainText("required");
+  await page.keyboard.press("Escape");
+  await expect(why).toHaveCount(0);
   await first.getByRole("button", { name: /^Save / }).click();
   await expect(first.getByRole("button", { name: /^Unsave / })).toHaveAttribute(
     "aria-pressed",
