@@ -1,4 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -148,6 +149,7 @@ export function WorkspaceLayout() {
               />
               {health.isPending ? "Connecting" : health.isError ? "Offline · retry" : "Connected"}
             </button>
+            <ThemeToggle />
             <div className="relative">
               <button
                 className="nexus-notification-button"

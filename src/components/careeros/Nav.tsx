@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { AscendraMark } from "@/components/careeros/AscendraMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const LINKS = [
   { label: "Problem", id: "problem" },
@@ -84,7 +85,7 @@ export function Nav() {
         }`}
         style={{
           background:
-            "linear-gradient(to bottom, oklch(0.145 0.005 285 / 0.92), oklch(0.145 0.005 285 / 0.55) 62%, transparent)",
+            "linear-gradient(to bottom, color-mix(in oklch, var(--background) 92%, transparent), color-mix(in oklch, var(--background) 55%, transparent) 62%, transparent)",
           backdropFilter: "blur(14px)",
           WebkitBackdropFilter: "blur(14px)",
           maskImage: "linear-gradient(to bottom, black 62%, transparent)",
@@ -141,6 +142,7 @@ export function Nav() {
         </ul>
 
         <div className="flex shrink-0 items-center gap-2.5">
+          <ThemeToggle />
           <Link
             to="/dashboard"
             className="btn-hero group hidden !px-5 !py-2.5 !text-sm sm:inline-flex"

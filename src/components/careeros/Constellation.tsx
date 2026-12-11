@@ -154,7 +154,7 @@ export function Constellation() {
               }}
             />
             {/* Counter-rotate so the label stays upright inside the tilted core. */}
-            <span className="relative -rotate-45 font-display text-xl tracking-[0.06em] text-ivory md:text-2xl">
+            <span className="relative -rotate-45 font-display text-xl tracking-[0.06em] text-on-primary md:text-2xl">
               YOU
             </span>
           </div>

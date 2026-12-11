@@ -1,0 +1,314 @@
+/*
+ * Ascendra — light theme ("Porcelain").
+ *
+ * Activated by `data-theme="light"` on <html> (see ThemeToggle + the inline
+ * script in __root.tsx). The dark theme in styles.css stays the default and is
+ * untouched; this file only re-tunes tokens and the few surfaces that encode a
+ * dark background directly.
+ *
+ * Direction: warm porcelain paper, white raised surfaces, deep plum ink, and
+ * the same burgundy / rose / rose-gold accents deepened so they hold contrast
+ * on light ground. Glows become soft blush light; shadows become warm and low.
+ */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Palette primitives — same semantic roles as the dark theme. */
+  --obsidian: oklch(0.972 0.007 40); /* page ground: warm porcelain */
+  --charcoal: oklch(0.992 0.003 40); /* raised surface: near-white */
+  --burgundy: oklch(0.4 0.135 18);
+  --rose: oklch(0.53 0.15 8); /* accent text, rings, focus */
+  --rose-gold: oklch(0.58 0.1 32); /* metallic rose-gold highlight */
+  --ivory: oklch(0.21 0.03 15); /* strong text: plum ink */
+  --muted-gray: oklch(0.48 0.018 20);
+  --on-primary: oklch(0.985 0.004 40);
+
+  --tone-good: oklch(0.5 0.11 155);
+  --tone-warn: oklch(0.56 0.12 65);
+  --tone-bad: oklch(0.54 0.17 25);
+
+  --background: var(--obsidian);
+  --foreground: var(--ivory);
+  --card: oklch(0.996 0.002 40);
+  --card-foreground: var(--ivory);
+  --popover: oklch(0.996 0.002 40);
+  --popover-foreground: var(--ivory);
+  --secondary: oklch(0.955 0.008 35);
+  --secondary-foreground: var(--ivory);
+  --muted: oklch(0.948 0.009 30);
+  --muted-foreground: var(--muted-gray);
+  --accent-foreground: var(--on-primary);
+  --destructive: oklch(0.53 0.19 25);
+  --border: oklch(0.32 0.06 15 / 0.12);
+  --input: oklch(0.32 0.06 15 / 0.2);
+
+  --gradient-hero:
+    radial-gradient(ellipse 90% 70% at 70% 10%, oklch(0.53 0.15 8 / 0.11), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 10% 20%, oklch(0.58 0.1 32 / 0.1), transparent 65%);
+  --gradient-text: linear-gradient(
+    100deg,
+    var(--ivory) 0%,
+    oklch(0.42 0.13 18) 48%,
+    var(--rose) 100%
+  );
+  --gradient-surface: linear-gradient(
+    150deg,
+    oklch(1 0 0 / 0.95) 0%,
+    oklch(1 0 0 / 0.75) 45%,
+    oklch(0.53 0.15 8 / 0.04) 100%
+  );
+  --gradient-line: linear-gradient(90deg, transparent, oklch(0.53 0.15 8 / 0.45), transparent);
+
+  --shadow-glow: 0 0 0 1px oklch(0.53 0.15 8 / 0.22), 0 14px 34px -16px oklch(0.4 0.135 18 / 0.55);
+  --shadow-card:
+    0 1px 0 0 oklch(1 0 0 / 0.9) inset, 0 1px 2px oklch(0.3 0.05 15 / 0.05),
+    0 22px 50px -30px oklch(0.35 0.08 15 / 0.3);
+  --shadow-lift: 0 1px 0 0 oklch(1 0 0 / 0.9) inset, 0 28px 60px -28px oklch(0.4 0.135 18 / 0.32);
+}
+
+/* Status colours used through Tailwind's palette, deepened for light ground. */
+:root[data-theme="light"] :is(.text-amber-300, .text-amber-400) {
+  color: var(--tone-warn);
+}
+:root[data-theme="light"] .text-red-400 {
+  color: var(--tone-bad);
+}
+:root[data-theme="light"] .text-emerald-400 {
+  color: var(--tone-good);
+}
+:root[data-theme="light"] .text-blue-400 {
+  color: oklch(0.5 0.14 255);
+}
+:root[data-theme="light"] .text-purple-400 {
+  color: oklch(0.5 0.15 300);
+}
+
+/* ---------- Global surfaces (styles.css) ---------- */
+
+:root[data-theme="light"] ::selection {
+  background: oklch(0.53 0.15 8 / 0.18);
+}
+
+:root[data-theme="light"] .surface {
+  background-color: oklch(1 0 0 / 0.72);
+}
+
+:root[data-theme="light"] .atmosphere {
+  background:
+    radial-gradient(ellipse 70% 45% at 78% 2%, oklch(0.53 0.15 8 / 0.1), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 8% 22%, oklch(0.62 0.09 40 / 0.1), transparent 66%),
+    radial-gradient(ellipse 80% 50% at 50% 108%, oklch(0.53 0.15 8 / 0.07), transparent 70%);
+}
+
+:root[data-theme="light"] .grain {
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+}
+
+:root[data-theme="light"] .rule-y {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    oklch(0.53 0.15 8 / 0.25) 18%,
+    oklch(0.53 0.15 8 / 0.25) 82%,
+    transparent
+  );
+}
+
+:root[data-theme="light"] .section-index {
+  -webkit-text-stroke: 1px oklch(0.53 0.15 8 / 0.3);
+}
+
+:root[data-theme="light"] .btn-hero {
+  border-color: oklch(0.4 0.135 18 / 0.6);
+}
+:root[data-theme="light"] .btn-hero:hover {
+  box-shadow:
+    0 0 0 1px oklch(0.53 0.15 8 / 0.35),
+    0 20px 44px -18px oklch(0.4 0.135 18 / 0.6);
+}
+
+:root[data-theme="light"] .btn-ghost {
+  background: oklch(1 0 0 / 0.6);
+}
+:root[data-theme="light"] .btn-ghost:hover {
+  border-color: oklch(0.53 0.15 8 / 0.4);
+  background: oklch(0.53 0.15 8 / 0.06);
+}
+
+:root[data-theme="light"] .lift:hover {
+  border-color: oklch(0.53 0.15 8 / 0.3);
+}
+
+:root[data-theme="light"] .ascendra-mark__art {
+  /* The mark's pale rose-gold is tuned for dark ground; burnish it on porcelain. */
+  filter: brightness(0.6) saturate(1.45) contrast(1.12) drop-shadow(0 3px 5px rgb(123 30 43 / 22%));
+}
+
+/* ---------- Workspace (workspace.css) ---------- */
+
+:root[data-theme="light"] .career-workspace {
+  color-scheme: light;
+}
+
+:root[data-theme="light"] .career-sidebar {
+  background: linear-gradient(180deg, oklch(0.985 0.006 35), oklch(0.968 0.01 25));
+}
+
+:root[data-theme="light"] .career-panel {
+  background: linear-gradient(135deg, oklch(1 0 0), oklch(1 0 0 / 0.6) 65%), var(--card);
+  box-shadow:
+    0 1px 0 oklch(1 0 0) inset,
+    0 1px 2px oklch(0.3 0.05 15 / 0.04),
+    0 18px 44px -32px oklch(0.35 0.08 15 / 0.35);
+}
+
+:root[data-theme="light"] .career-panel[data-panel-light]:hover {
+  box-shadow:
+    0 1px 0 oklch(1 0 0) inset,
+    0 22px 50px -30px color-mix(in oklch, var(--burgundy) 35%, transparent);
+}
+
+:root[data-theme="light"] .career-profile-hero {
+  background:
+    radial-gradient(
+      ellipse at 100% 0,
+      color-mix(in oklch, var(--rose) 12%, transparent),
+      transparent 70%
+    ),
+    var(--card);
+}
+
+:root[data-theme="light"] .career-action-card {
+  background: oklch(1 0 0 / 0.7);
+}
+
+:root[data-theme="light"] .career-savebar {
+  background: color-mix(in oklch, var(--card) 88%, transparent);
+  box-shadow: 0 18px 40px -24px oklch(0.35 0.08 15 / 0.35);
+}
+
+:root[data-theme="light"] .career-workspace :is(input, select, textarea) {
+  background-color: oklch(1 0 0 / 0.85);
+}
+
+/* ---------- Dashboard & job workspace (nexus.css) ---------- */
+
+:root[data-theme="light"] :is(.nexus-dashboard, .nexus-drawer) {
+  --muted-foreground: oklch(0.46 0.018 20);
+}
+
+:root[data-theme="light"] .nexus-hero {
+  background:
+    radial-gradient(
+      ellipse at 50% 55%,
+      color-mix(in oklch, var(--rose) 13%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      145deg,
+      oklch(1 0 0),
+      oklch(0.985 0.006 30) 55%,
+      color-mix(in oklch, var(--rose) 8%, var(--background))
+    );
+}
+
+:root[data-theme="light"] .nexus-node-icon {
+  background: linear-gradient(
+    145deg,
+    oklch(1 0 0),
+    color-mix(in oklch, var(--rose) 12%, oklch(1 0 0))
+  );
+  box-shadow:
+    0 0 0 5px color-mix(in oklch, var(--rose) 6%, transparent),
+    0 8px 18px -10px color-mix(in oklch, var(--burgundy) 45%, transparent);
+  color: var(--burgundy);
+}
+
+:root[data-theme="light"] .nexus-notifications {
+  box-shadow: 0 18px 50px -20px oklch(0.35 0.08 15 / 0.35);
+}
+
+:root[data-theme="light"] .nexus-next-move {
+  background: linear-gradient(
+    115deg,
+    color-mix(in oklch, var(--rose) 8%, var(--card)),
+    var(--card)
+  );
+}
+
+/*
+ * Restraint: in light mode, burgundy mixed into white reads as pink. Tiles,
+ * strips and list cards sit on clean white with a hairline and a low warm
+ * shadow; rose is kept for accents, rings and state.
+ */
+:root[data-theme="light"] .career-workspace {
+  background:
+    radial-gradient(
+      ellipse at 22% 2%,
+      color-mix(in oklch, var(--rose) 6%, transparent),
+      transparent 45%
+    ),
+    var(--background);
+}
+
+:root[data-theme="light"] :is(.nexus-glance-item, .nexus-goal, .nexus-opportunity) {
+  background: var(--card);
+  box-shadow:
+    0 1px 0 oklch(1 0 0) inset,
+    0 12px 30px -24px oklch(0.35 0.08 15 / 0.35);
+}
+
+:root[data-theme="light"] .nexus-pipeline-col {
+  background: color-mix(in oklch, var(--card) 70%, transparent);
+}
+
+:root[data-theme="light"] .nexus-pipeline-card {
+  background: color-mix(in oklch, var(--rose) 4%, var(--card));
+}
+
+:root[data-theme="light"] .ow-job.is-active {
+  background: color-mix(in oklch, var(--rose) 7%, var(--card));
+}
+
+/*
+ * Translucent burgundy fills (`bg-primary/10…35`) become dusty pink on white.
+ * Remap them to a clean blush tint with burgundy ink; a selected state
+ * (`bg-primary/70`) becomes solid burgundy.
+ */
+:root[data-theme="light"]
+  :is(
+    .bg-primary\/10,
+    .bg-primary\/15,
+    .bg-primary\/20,
+    .bg-primary\/22,
+    .bg-primary\/25,
+    .bg-primary\/30,
+    .bg-primary\/35
+  ) {
+  background-color: color-mix(in oklch, var(--rose) 6%, var(--card));
+}
+:root[data-theme="light"] :is(.bg-primary\/25, .bg-primary\/30, .bg-primary\/35) {
+  color: var(--burgundy);
+}
+:root[data-theme="light"]
+  :is(.blur-3xl, .blur-2xl):is(.bg-primary\/20, .bg-primary\/22, .bg-primary\/25) {
+  background-color: color-mix(in oklch, var(--rose) 16%, transparent);
+}
+:root[data-theme="light"] .bg-primary\/70 {
+  background-color: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--on-primary);
+}
+:root[data-theme="light"] button.bg-primary\/30:not(:disabled):hover {
+  border-color: color-mix(in oklch, var(--rose) 55%, transparent);
+  background-color: color-mix(in oklch, var(--rose) 10%, var(--card));
+}
+
+:root[data-theme="light"] .career-nav-link.is-active {
+  border-color: color-mix(in oklch, var(--rose) 22%, transparent);
+  background: color-mix(in oklch, var(--rose) 8%, var(--card));
+  color: var(--burgundy);
+  box-shadow: 0 8px 20px -16px oklch(0.4 0.135 18 / 0.5);
+}
