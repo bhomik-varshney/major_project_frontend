@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { Briefcase, Compass, FolderGit2, Send, Sparkles, Target } from "lucide-react";
 import { DemoBadge, usePrefersReducedMotion } from "./demo";
 
@@ -90,9 +90,7 @@ const HONEY = (() => {
 })();
 
 export function Constellation() {
-  const wrapRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   // SMIL pulses render only after mount (and never with reduced motion).
@@ -105,45 +103,15 @@ export function Constellation() {
     return () => window.clearInterval(id);
   }, [reduced, paused]);
 
-  useEffect(() => {
-    const el = wrapRef.current;
-    if (!el || reduced) return;
-    let raf = 0;
-    let next = { x: 0, y: 0 };
-    const apply = () => {
-      raf = 0;
-      setTilt(next);
-    };
-    const onMove = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      const px = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
-      const py = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
-      next = { x: px, y: py };
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [reduced]);
-
   const node = NODES[active]!;
   const Icon = node.icon;
 
   return (
     <div className="cg" aria-hidden="true">
-      <div
-        ref={wrapRef}
-        className="cg-stage"
-        onPointerLeave={() => setPaused(false)}
-        style={{ perspective: "1200px" }}
-      >
+      <div className="cg-stage" onPointerLeave={() => setPaused(false)}>
         <div className="cg-bloom" />
-        <div
-          className="cg-plane"
-          style={{ transform: `rotateX(${-tilt.y * 8}deg) rotateY(${tilt.x * 10}deg)` }}
-        >
+        {/* Static graph: no rotation or tilt; only pulses and highlights move. */}
+        <div className="cg-plane">
           <svg viewBox="0 0 100 100" className="cg-svg">
             <defs>
               <radialGradient id="cg-fade" cx="50%" cy="50%" r="50%">

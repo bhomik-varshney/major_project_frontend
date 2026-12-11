@@ -1,47 +1,179 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
+import { Briefcase, FolderGit2, GraduationCap, Lightbulb, Sparkles, Target } from "lucide-react";
 import { Reveal, SectionHeading } from "./Reveal";
+import { DemoBadge } from "./demo";
 
-/*
- * Positions are kept inside a 16–84% band so labelled nodes never clip the
- * panel edge — the previous 4%/96% values pushed labels outside the container.
- */
-const FACETS = [
+type Status = "confirmed" | "preference" | "review";
+type Facet = {
+  label: string;
+  value: string;
+  detail: string;
+  source: string;
+  status: Status;
+  icon: ComponentType<{ size?: number; strokeWidth?: number }>;
+};
+
+/* The same sample student persona as the hero graph, so the page tells one story. */
+const LEFT: Facet[] = [
   {
     label: "Skills",
-    detail: "Docker · React · Systems design · TypeScript",
-    x: 50,
-    y: 16,
+    value: "36 confirmed",
+    detail: "Python, FastAPI, PyTorch, LangGraph, React",
+    source: "Résumé + your edits",
+    status: "confirmed",
+    icon: Sparkles,
   },
   {
     label: "Projects",
-    detail: "9 shipped products, 3 open-source repos",
-    x: 82,
-    y: 32,
+    value: "4 projects",
+    detail: "2 with live demos, each linked to its technologies",
+    source: "Résumé",
+    status: "confirmed",
+    icon: FolderGit2,
   },
   {
     label: "Experience",
-    detail: "6 years, 2 industries, 1 leadership arc",
-    x: 79,
-    y: 70,
-  },
-  {
-    label: "Education",
-    detail: "B.Tech CS · 4 specialised certifications",
-    x: 50,
-    y: 85,
-  },
-  { label: "Goals", detail: "Staff engineer within 18 months", x: 21, y: 70 },
-  {
-    label: "Interests",
-    detail: "Applied AI, developer tooling, design",
-    x: 18,
-    y: 32,
+    value: "2 internships",
+    detail: "About 7 months of dated, verifiable work",
+    source: "Résumé",
+    status: "confirmed",
+    icon: Briefcase,
   },
 ];
+const RIGHT: Facet[] = [
+  {
+    label: "Education",
+    value: "B.Tech",
+    detail: "Computer Engineering · expected 2027",
+    source: "Résumé",
+    status: "confirmed",
+    icon: GraduationCap,
+  },
+  {
+    label: "Goals",
+    value: "AI Engineer",
+    detail: "Bengaluru or remote, internship or entry level",
+    source: "You set this",
+    status: "preference",
+    icon: Target,
+  },
+  {
+    label: "Interests",
+    value: "3 themes",
+    detail: "LLM agents, retrieval, developer tooling",
+    source: "Read from your objective",
+    status: "review",
+    icon: Lightbulb,
+  },
+];
+const STATUS: Record<Status, string> = {
+  confirmed: "Confirmed",
+  preference: "Preference",
+  review: "Inferred · review",
+};
+const COMPLETE = 92;
 
-/** Section 03 — The career constellation. */
+type Path = { id: string; d: string; side: "l" | "r" };
+
+function FacetCard({
+  facet,
+  side,
+  active,
+  onActive,
+  cardRef,
+}: {
+  facet: Facet;
+  side: "l" | "r";
+  active: boolean;
+  onActive: (label: string | null) => void;
+  cardRef: (el: HTMLElement | null) => void;
+}) {
+  const Icon = facet.icon;
+  return (
+    <article
+      ref={cardRef}
+      tabIndex={0}
+      className={`pg-card is-${side} ${active ? "is-active" : ""}`}
+      onPointerEnter={() => onActive(facet.label)}
+      onPointerLeave={() => onActive(null)}
+      onFocus={() => onActive(facet.label)}
+      onBlur={() => onActive(null)}
+      aria-label={`${facet.label}: ${facet.value}. ${facet.detail}. Source: ${facet.source}. ${STATUS[facet.status]}.`}
+    >
+      <div className="pg-card-head">
+        <span className="pg-card-icon" aria-hidden="true">
+          <Icon size={15} strokeWidth={1.7} />
+        </span>
+        <strong>{facet.label}</strong>
+        <span className="pg-card-value">{facet.value}</span>
+      </div>
+      <p className="pg-card-detail">{facet.detail}</p>
+      <div className="pg-card-foot">
+        <span>{facet.source}</span>
+        <span className={`pg-status is-${facet.status}`}>{STATUS[facet.status]}</span>
+      </div>
+    </article>
+  );
+}
+
+/** Section 03 — The career constellation: one profile, six connected facets. */
 export function Understands() {
   const [active, setActive] = useState<string | null>(null);
+  const [paths, setPaths] = useState<Path[]>([]);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const stage = useRef<HTMLDivElement>(null);
+  const hub = useRef<HTMLDivElement>(null);
+  const cards = useRef(new Map<string, HTMLElement>());
+
+  // Connectors are measured from the real layout, so they always meet the cards.
+  useEffect(() => {
+    const measure = () => {
+      const root = stage.current;
+      const centre = hub.current;
+      if (!root || !centre) return;
+      const r = root.getBoundingClientRect();
+      setBox({ w: r.width, h: r.height });
+      if (window.matchMedia("(max-width: 899px)").matches) {
+        setPaths([]);
+        return;
+      }
+      const h = centre.getBoundingClientRect();
+      const cx = h.left + h.width / 2 - r.left;
+      const cy = h.top + h.height / 2 - r.top;
+      const radius = h.width / 2;
+      const next: Path[] = [];
+      for (const [id, el] of cards.current) {
+        const c = el.getBoundingClientRect();
+        const side = c.left + c.width / 2 - r.left < cx ? "l" : "r";
+        const x2 = side === "l" ? c.right - r.left : c.left - r.left;
+        const y2 = c.top + c.height / 2 - r.top;
+        const angle = Math.atan2(y2 - cy, x2 - cx);
+        const x1 = cx + Math.cos(angle) * (radius + 6);
+        const y1 = cy + Math.sin(angle) * (radius + 6);
+        const mid = (x1 + x2) / 2;
+        next.push({ id, side, d: `M${x2} ${y2} C${mid} ${y2}, ${mid} ${y1}, ${x1} ${y1}` });
+      }
+      setPaths(next);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (stage.current) ro.observe(stage.current);
+    return () => ro.disconnect();
+  }, []);
+
+  const card = (facet: Facet, side: "l" | "r") => (
+    <FacetCard
+      key={facet.label}
+      facet={facet}
+      side={side}
+      active={active === facet.label}
+      onActive={setActive}
+      cardRef={(el) => {
+        if (el) cards.current.set(facet.label, el);
+        else cards.current.delete(facet.label);
+      }}
+    />
+  );
 
   return (
     <section id="understands" aria-labelledby="understands-title" className="section-y relative">
@@ -60,105 +192,64 @@ export function Understands() {
         />
 
         <Reveal delay={120}>
-          <div className="surface relative mx-auto mt-16 aspect-[4/5] w-full max-w-5xl overflow-hidden p-6 sm:aspect-[4/3] sm:p-10 md:aspect-[16/9]">
-            <div
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_50%_50%,oklch(0.38_0.128_19/0.28),transparent_70%)]"
-              aria-hidden="true"
-            />
+          <div className="surface pg relative mx-auto mt-16 w-full max-w-5xl overflow-hidden">
+            <div className="pg-glow" aria-hidden="true" />
+            <div ref={stage} className="pg-stage">
+              {box.w > 0 && (
+                <svg
+                  className="pg-lines"
+                  width={box.w}
+                  height={box.h}
+                  viewBox={`0 0 ${box.w} ${box.h}`}
+                  aria-hidden="true"
+                >
+                  {paths.map((p) => (
+                    <path
+                      key={p.id}
+                      d={p.d}
+                      className={`pg-line ${active === p.id ? "is-active" : ""} ${active && active !== p.id ? "is-dim" : ""}`}
+                    />
+                  ))}
+                </svg>
+              )}
 
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              className="absolute inset-0 h-full w-full"
-              aria-hidden="true"
-            >
-              {FACETS.map((f) => (
-                <line
-                  key={f.label}
-                  x1="50"
-                  y1="50"
-                  x2={f.x}
-                  y2={f.y}
-                  stroke="var(--rose)"
-                  strokeOpacity={active === f.label ? "0.75" : "0.2"}
-                  strokeWidth="0.2"
-                  vectorEffect="non-scaling-stroke"
-                  className="animate-dash transition-all duration-500"
-                />
-              ))}
-              {/* Perimeter arcs — the facets also relate to each other. */}
-              {FACETS.map((f, i) => {
-                const n = FACETS[(i + 1) % FACETS.length]!;
-                return (
-                  <line
-                    key={`arc-${f.label}`}
-                    x1={f.x}
-                    y1={f.y}
-                    x2={n.x}
-                    y2={n.y}
-                    stroke="var(--rose-gold)"
-                    strokeOpacity="0.1"
-                    strokeWidth="0.15"
-                    vectorEffect="non-scaling-stroke"
+              <div className="pg-col">{LEFT.map((f) => card(f, "l"))}</div>
+
+              <div
+                ref={hub}
+                className="pg-hub"
+                aria-label={`Sample profile, ${COMPLETE}% complete`}
+              >
+                <svg viewBox="0 0 120 120" className="pg-ring" aria-hidden="true">
+                  <circle cx="60" cy="60" r="54" className="pg-ring-track" />
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="54"
+                    className="pg-ring-value"
+                    pathLength={100}
+                    strokeDasharray={`${COMPLETE} 100`}
                   />
-                );
-              })}
-            </svg>
+                </svg>
+                <div className="pg-hub-inner">
+                  <span className="pg-initials">RS</span>
+                  <span className="pg-hub-pct">{COMPLETE}%</span>
+                  <span className="pg-hub-label">Profile complete</span>
+                </div>
+              </div>
 
-            <div className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-accent/30 bg-primary/30 backdrop-blur-md md:h-28 md:w-28">
-              <span
-                className="pointer-events-none absolute inset-0 rounded-full bg-accent/10 blur-2xl"
-                aria-hidden="true"
-              />
-              <span className="relative font-display text-2xl">A.</span>
-              <span className="relative text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
-                Profile
-              </span>
+              <div className="pg-col">{RIGHT.map((f) => card(f, "r"))}</div>
             </div>
 
-            {FACETS.map((f) => {
-              const on = active === f.label;
-              return (
-                <button
-                  key={f.label}
-                  type="button"
-                  onMouseEnter={() => setActive(f.label)}
-                  onFocus={() => setActive(f.label)}
-                  onMouseLeave={() => setActive(null)}
-                  onBlur={() => setActive(null)}
-                  className={`absolute w-[min(46vw,190px)] -translate-x-1/2 -translate-y-1/2 rounded-xl border px-3 py-2 text-left backdrop-blur-md transition-all duration-500 ${
-                    on
-                      ? "border-accent/50 bg-secondary/90 shadow-[0_0_34px_-8px_var(--rose)]"
-                      : "border-border bg-secondary/70"
-                  }`}
-                  style={{ left: `${f.x}%`, top: `${f.y}%` }}
-                >
-                  <span className="flex items-center gap-2">
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rotate-45 rounded-[1px] transition-colors duration-500 ${
-                        on ? "bg-accent" : "bg-accent/50"
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span className="text-xs font-semibold tracking-tight">{f.label}</span>
-                  </span>
-                  <span
-                    className={`block overflow-hidden text-[11px] leading-snug text-muted-foreground transition-all duration-500 ${
-                      on ? "mt-1.5 max-h-16 opacity-100" : "max-h-0 opacity-0"
-                    }`}
-                  >
-                    {f.detail}
-                  </span>
-                </button>
-              );
-            })}
+            <div className="pg-foot">
+              <p>
+                {active
+                  ? `${active}: everything here traces back to a source you can open and correct.`
+                  : "Hover, tap or focus a facet to trace how it connects to your profile."}
+              </p>
+              <DemoBadge label="Sample profile" />
+            </div>
           </div>
-        </Reveal>
-
-        <Reveal delay={200}>
-          <p className="mt-8 text-center text-xs text-muted-foreground/70">
-            Hover or focus a node to see what the system reads from it.
-          </p>
         </Reveal>
       </div>
     </section>
