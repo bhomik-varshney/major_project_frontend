@@ -11,8 +11,7 @@ import { PageHeading, Panel, ErrorNotice } from "./shared";
 import { PrivateDocumentPreview } from "./PrivateDocumentPreview";
 
 const input = "mt-2 w-full rounded-xl border border-border bg-background p-3 text-sm";
-const button =
-  "rounded-xl border border-accent/30 bg-primary/30 px-4 py-3 text-sm disabled:opacity-40";
+const button = "k-btn";
 const human = (value: string) => value.replaceAll("_", " ");
 const sections: ResumeSection[] = [
   "summary",
@@ -521,10 +520,10 @@ export function ResumeTailoringPage({ application: initial }: { application?: st
           ))}
         </Panel>
       )}
-      <div className="flex flex-wrap gap-2" aria-label="Tailoring views">
+      <div className="k-seg" role="group" aria-label="Tailoring views">
         {views.map((name) => (
           <button
-            className={button}
+            type="button"
             key={name}
             aria-pressed={view === name}
             onClick={() => setView(name)}

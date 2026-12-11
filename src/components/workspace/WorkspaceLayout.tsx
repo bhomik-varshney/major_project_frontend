@@ -23,29 +23,90 @@ import { useState } from "react";
 import { usePanelLight } from "@/hooks/use-panel-light";
 import { AscendraMark } from "@/components/careeros/AscendraMark";
 import { healthQuery, summaryQuery } from "@/services/api/queries";
+import { api } from "@/services/api/client";
+import { PipelineSimulator } from "./pipeline/PipelineSimulator";
 
+/* Ordered as the career workflow: build the profile, find a direction, then apply. */
 const navigation = [
-  { to: "/dashboard", label: "Overview", icon: LayoutDashboard, group: "Your space" },
-  { to: "/profile", label: "My profile", icon: UserRound, group: "Your space" },
-  { to: "/documents", label: "Documents", icon: FileText, group: "Your space" },
-  { to: "/opportunities", label: "Job workspace", icon: Compass, group: "Your workflow" },
-  { to: "/applications", label: "Applications", icon: CheckCheck, group: "Your workflow" },
-  { to: "/jobs", label: "Opportunities", icon: BriefcaseBusiness, group: "Tools" },
-  { to: "/matches", label: "My matches", icon: Target, group: "Tools" },
-  { to: "/skill-gaps", label: "Skill gaps", icon: Sparkles, group: "Tools" },
-  { to: "/cover-letters", label: "Cover letters", icon: FileText, group: "Tools" },
-  { to: "/resume-tailoring", label: "Resume tailoring", icon: FileText, group: "Tools" },
-  { to: "/settings", label: "Workspace settings", icon: Settings2, group: "Tools" },
+  { to: "/dashboard", label: "Overview", icon: LayoutDashboard, group: "" },
+  { to: "/profile", label: "My profile", icon: UserRound, group: "1 · Build your profile" },
+  { to: "/documents", label: "Documents", icon: FileText, group: "1 · Build your profile" },
+  {
+    to: "/jobs",
+    label: "Opportunities",
+    icon: BriefcaseBusiness,
+    group: "2 · Find your direction",
+  },
+  { to: "/matches", label: "My matches", icon: Target, group: "2 · Find your direction" },
+  { to: "/skill-gaps", label: "Skill gaps", icon: Sparkles, group: "2 · Find your direction" },
+  { to: "/opportunities", label: "Job workspace", icon: Compass, group: "3 · Apply" },
+  { to: "/applications", label: "Applications", icon: CheckCheck, group: "3 · Apply" },
 ] as const;
+
+/** Hub step → the pipeline that explains it. */
+const STEP_PIPELINE: Record<string, string> = {
+  fit: "/matches",
+  gaps: "/skill-gaps",
+  resume: "/resume-tailoring",
+  letter: "/cover-letters",
+  apply: "/applications",
+  track: "/applications",
+};
+
+/** Observatory agent → the tab where its work happens. */
+const AGENT_ROUTE: Record<string, string> = {
+  resume: "/documents",
+  search: "/matches",
+  ranking: "/matches",
+  gap: "/skill-gaps",
+  // Tailoring and letters now live inside the job workspace.
+  tailoring: "/opportunities",
+  cover: "/opportunities",
+  application: "/applications",
+};
+
+function useAgentActivity() {
+  const observatory = useQuery({
+    queryKey: ["nexus", "observatory"],
+    queryFn: ({ signal }) => api.observatory(signal),
+    retry: false,
+    refetchInterval: 30_000,
+  });
+  const activity: Record<string, "active" | "waiting"> = {};
+  for (const agent of observatory.data?.agents || []) {
+    const route = AGENT_ROUTE[agent.id];
+    if (!route) continue;
+    if (agent.status === "Active" || agent.status === "Retrying") activity[route] = "active";
+    else if (agent.status === "Waiting for approval" && !activity[route])
+      activity[route] = "waiting";
+  }
+  return activity;
+}
 
 export function WorkspaceLayout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const hubStep = useRouterState({
+    select: (state) => (state.location.search as { step?: string }).step,
+  });
+  // In the job workspace, "How it works" follows the step you are on.
+  const explainRoute =
+    pathname === "/opportunities" && hubStep && hubStep in STEP_PIPELINE
+      ? STEP_PIPELINE[hubStep]!
+      : pathname;
   const [open, setOpen] = useState(false);
   const health = useQuery(healthQuery);
   const summary = useQuery(summaryQuery);
   const [notifications, setNotifications] = useState(false);
   const root = usePanelLight();
-  const page = navigation.find((item) => item.to === pathname)?.label || "Workspace";
+  const activity = useAgentActivity();
+  const page =
+    navigation.find((item) => item.to === pathname)?.label ||
+    ({
+      "/settings": "Workspace settings",
+      "/resume-tailoring": "Resume editor",
+      "/cover-letters": "Cover letter editor",
+    }[pathname] ??
+      "Workspace");
   return (
     <div className="career-workspace min-h-dvh bg-background" ref={root}>
       <a className="career-skip" href="#workspace-main">
@@ -72,17 +133,11 @@ export function WorkspaceLayout() {
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="mb-8 mt-9 rounded-xl border border-border bg-secondary/50 p-3.5">
-          <p className="text-xs font-medium">Student workspace</p>
-          <p className="mt-1 text-xs text-muted-foreground">Your career, taking shape.</p>
-        </div>
-        <nav aria-label="Student workspace" className="flex-1 space-y-1">
+        <nav aria-label="Student workspace" className="mt-9 flex-1 space-y-1">
           {navigation.map((item, i) => (
             <div key={item.to}>
-              {item.group !== navigation[i - 1]?.group && (
-                <p
-                  className={`mb-3 px-3 text-[11px] uppercase tracking-[0.2em] text-muted-foreground ${i ? "mt-7" : ""}`}
-                >
+              {item.group && item.group !== navigation[i - 1]?.group && (
+                <p className="mb-2 mt-6 px-3 text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground">
                   {item.group}
                 </p>
               )}
@@ -96,24 +151,37 @@ export function WorkspaceLayout() {
                 <item.icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
                 {item.to === "/jobs" && (
-                  <span className="ml-auto text-[11px] text-accent">Demo</span>
+                  <span className="ml-auto text-[10px] text-accent">Demo</span>
                 )}
-                {"planned" in item && (
-                  <span className="ml-auto text-[11px] text-muted-foreground/75">Soon</span>
+                {activity[item.to] && (
+                  <span
+                    className={`career-nav-activity is-${activity[item.to]} ${item.to === "/jobs" ? "" : "ml-auto"}`}
+                    title={activity[item.to] === "active" ? "Agent running" : "Waiting for you"}
+                  />
                 )}
-                {pathname === item.to && <ChevronRight className="ml-auto h-3 w-3" />}
+                {pathname === item.to && !activity[item.to] && item.to !== "/jobs" && (
+                  <ChevronRight className="ml-auto h-3 w-3" />
+                )}
               </Link>
             </div>
           ))}
         </nav>
-        <div className="mt-8 rounded-xl border border-accent/15 bg-primary/10 p-4">
-          <ShieldCheck className="h-4 w-4 text-accent" />
-          <p className="mt-3 text-xs">Your facts. Your decisions.</p>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Review your profile before it powers your next move.
+        <div className="mt-8 space-y-1 border-t border-border pt-4">
+          <Link
+            to="/settings"
+            onClick={() => setOpen(false)}
+            className={`career-nav-link ${pathname === "/settings" ? "is-active" : ""}`}
+            aria-current={pathname === "/settings" ? "page" : undefined}
+          >
+            <Settings2 className="h-4 w-4 shrink-0" />
+            <span>Settings</span>
+          </Link>
+          <p className="flex items-center gap-2 px-3 pt-2 text-[11px] text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5 text-accent" />
+            Your facts. Your decisions.
           </p>
         </div>
-        <Link to="/" className="mt-6 flex items-center gap-2 px-2 text-xs text-muted-foreground">
+        <Link to="/" className="mt-4 flex items-center gap-2 px-3 text-xs text-muted-foreground">
           <ArrowLeft className="h-3 w-3" />
           Back to home
           <ArrowUpRight className="ml-auto h-3 w-3" />
@@ -203,6 +271,7 @@ export function WorkspaceLayout() {
           </div>
         </header>
         <main id="workspace-main" className="career-main" tabIndex={-1}>
+          <PipelineSimulator route={explainRoute} />
           <Outlet />
         </main>
         <footer className="career-workspace-footer">

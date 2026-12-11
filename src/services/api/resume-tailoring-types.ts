@@ -74,6 +74,8 @@ export type TailoredResume = {
   created_at: string;
   pdf_available: boolean;
   preview_available: boolean;
+  /** Overflowing draft image, for diagnosis only (never approvable). */
+  draft_preview_available?: boolean;
   source_available: boolean;
   tasks: { name: string; status: string }[];
   data: {

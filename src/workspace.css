@@ -69,6 +69,18 @@ html:has(.career-workspace) {
   background: color-mix(in oklch, var(--burgundy) 24%, transparent);
   color: var(--rose-gold);
 }
+.career-nav-activity {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--tone-warn);
+}
+.career-nav-activity.is-active {
+  background: var(--rose);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--rose) 22%, transparent);
+  animation: pl-pulse 1.4s ease-in-out infinite;
+}
 .career-connection {
   display: flex;
   align-items: center;

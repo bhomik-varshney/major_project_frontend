@@ -149,6 +149,17 @@ export type ApplicationSurface = {
   form: { fields: FormField[] };
   fields: ApplicationField[];
   is_demo: boolean;
+  /** Documents this application may attach (selected inside the MCP app). */
+  document_options?: AttachableDocument[];
+  documents?: { document_id: string; role: DocumentChoice["role"] }[];
+};
+export type AttachableDocument = {
+  id: string;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+  kind: "tailored_resume" | "cover_letter" | "confirmed_resume" | "upload";
+  role: DocumentChoice["role"];
 };
 export type ApplicationReadiness = {
   can_prepare: boolean;

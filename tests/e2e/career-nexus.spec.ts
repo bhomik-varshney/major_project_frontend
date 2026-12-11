@@ -187,15 +187,10 @@ test("all existing navigation routes remain reachable and notifications use save
     ["My matches", "matches"],
     ["Skill gaps", "skill-gaps"],
     ["Applications", "applications"],
-    ["Cover letters", "cover-letters"],
-    ["Resume tailoring", "resume-tailoring"],
-    ["Workspace settings", "settings"],
+    ["Settings", "settings"],
     ["Overview", "dashboard"],
   ]) {
-    await page
-      .getByRole("navigation", { name: "Student workspace" })
-      .getByRole("link", { name, exact: true })
-      .click();
+    await page.locator(".career-sidebar").getByRole("link", { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${path}$`));
     await expect(page.locator("main h1")).toBeVisible();
   }

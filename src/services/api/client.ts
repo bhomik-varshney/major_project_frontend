@@ -229,7 +229,7 @@ export const api = {
     ),
   tailoredResumeArtifact: (
     id: string,
-    kind: "pdf" | "preview" | "source" | "class" | "compile-log",
+    kind: "pdf" | "preview" | "draft-preview" | "source" | "class" | "compile-log",
   ) =>
     privateRequest<Blob>(
       `/resume-tailoring/${encodeURIComponent(id)}/artifacts/${kind}`,
@@ -370,7 +370,12 @@ export const api = {
     ),
   applicationTool: (
     id: string,
-    payload: { name: string; expected_revision: number; fields?: ApplicationAction["fields"] },
+    payload: {
+      name: string;
+      expected_revision: number;
+      fields?: ApplicationAction["fields"];
+      documents?: ApplicationAction["documents"];
+    },
   ) =>
     privateRequest<{ content: { type: "text"; text: string }[]; isError: boolean }>(
       `/applications/${encodeURIComponent(id)}/mcp/call`,

@@ -10,8 +10,7 @@ import {
 import { ErrorNotice, PageHeading, Panel } from "./shared";
 
 const input = "mt-2 w-full rounded-xl border border-border bg-background p-3 text-sm";
-const button =
-  "rounded-xl border border-accent/30 bg-primary/30 px-4 py-3 text-sm disabled:opacity-40";
+const button = "k-btn";
 const human = (value: string) => value.replaceAll("_", " ");
 const today = () => new Date().toLocaleDateString("en-CA");
 

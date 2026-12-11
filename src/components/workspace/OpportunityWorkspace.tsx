@@ -1,5 +1,5 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
@@ -16,16 +16,26 @@ import { api, ApiError } from "@/services/api/client";
 import { formatDate } from "@/lib/workspace-date";
 import type { RankedMatch, ResultFilters } from "@/services/api/matching-types";
 import { activeGap, readyGap, type GapRun } from "@/services/api/skill-gap-types";
+import type { Application } from "@/services/api/application-types";
 import { ErrorNotice, LoadingCards, PageHeading } from "./shared";
 import { useWorkspaceAction } from "./nexus/use-workspace-action";
+import { Stepper, type StepItem } from "./kit";
+import { HUB_STEPS, type HubStep } from "./hub";
+import { ApplyStep } from "./apply/ApplyStep";
+import { TrackStep } from "./apply/TrackStep";
+import { StartApplication } from "./apply/StartApplication";
+import { useApplication } from "./apply/useApplication";
+import { ResumeStudio } from "./apply/ResumeStudio";
+import { LetterStudio } from "./apply/LetterStudio";
 
-type Tab = "fit" | "gaps" | "prepare" | "timeline";
-const tabs: { id: Tab; label: string }[] = [
-  { id: "fit", label: "Fit" },
-  { id: "gaps", label: "Skill gaps" },
-  { id: "prepare", label: "Prepare" },
-  { id: "timeline", label: "Timeline" },
-];
+const STEP_LABEL: Record<HubStep, string> = {
+  fit: "Fit",
+  gaps: "Gaps",
+  resume: "Resume",
+  letter: "Letter",
+  apply: "Apply",
+  track: "Track",
+};
 const readyMatch = (status?: string) => !!status && ["completed", "partial"].includes(status);
 const submittedStatuses = [
   "submitted_by_user",
@@ -50,13 +60,23 @@ const sentence = (s: string) => {
   return text ? text[0]!.toUpperCase() + text.slice(1) : text;
 };
 
-export function OpportunityWorkspace({ job, run }: { job?: string; run?: string }) {
+export function OpportunityWorkspace({
+  job,
+  run,
+  application,
+  step,
+}: {
+  job?: string;
+  run?: string;
+  application?: string;
+  step?: HubStep;
+}) {
   const actions = useWorkspaceAction();
   const [page, setPage] = useState(1);
   const [keyword, setKeyword] = useState("");
   const [savedOnly, setSavedOnly] = useState(false);
   const [selected, setSelected] = useState(job || "");
-  const [tab, setTab] = useState<Tab>("fit");
+  const [tab, setTab] = useState<HubStep>(step || "fit");
 
   const runs = useQuery({
     queryKey: ["opportunity", "runs"],
@@ -100,6 +120,20 @@ export function OpportunityWorkspace({ job, run }: { job?: string; run?: string 
       <>
         <Heading />
         <ErrorNotice error={runs.error} retry={() => void runs.refetch()} />
+      </>
+    );
+  if (job && (!current || !readyMatch(current.status)))
+    return (
+      <>
+        <Heading />
+        <JobDetail
+          runId={current?.id}
+          jobId={job}
+          initialApp={application}
+          tab={tab}
+          setTab={setTab}
+          actions={actions}
+        />
       </>
     );
   if (!current || !readyMatch(current.status))
@@ -273,6 +307,7 @@ export function OpportunityWorkspace({ job, run }: { job?: string; run?: string 
             key={active}
             runId={current.id}
             jobId={active}
+            initialApp={active === job ? application : undefined}
             tab={tab}
             setTab={setTab}
             actions={actions}
@@ -293,7 +328,7 @@ function Heading() {
     <PageHeading
       eyebrow="Job workspace"
       title="One job, every step."
-      description="See why a job fits, check its skill gaps and prepare the application in one place. Listings are synthetic demonstration data."
+      description="Everything for one job in one place: why it fits, what is missing, your tailored documents, the application form and its tracking. Listings are synthetic demonstration data."
     />
   );
 }
@@ -301,33 +336,41 @@ function Heading() {
 function JobDetail({
   runId,
   jobId,
+  initialApp,
   tab,
   setTab,
   actions,
 }: {
-  runId: string;
+  runId: string | undefined;
   jobId: string;
-  tab: Tab;
-  setTab: (t: Tab) => void;
+  initialApp?: string | undefined;
+  tab: HubStep;
+  setTab: (t: HubStep) => void;
   actions: ReturnType<typeof useWorkspaceAction>;
 }) {
+  const navigate = useNavigate();
   const detail = useQuery({
     queryKey: ["opportunity", "detail", runId, jobId],
-    queryFn: ({ signal }) => api.matchingDetail(runId, jobId, signal),
+    queryFn: ({ signal }) => api.matchingDetail(runId!, jobId, signal),
+    enabled: !!runId,
     retry: false,
   });
   const bookmarks = useQuery({
     queryKey: ["opportunity", "bookmarks"],
     queryFn: ({ signal }) => api.bookmarks(signal),
   });
-  const title = detail.data?.recommendation.job.title || "";
+  // Without a matching run, a saved job still carries everything the header needs.
+  const bookmarkJob = bookmarks.data?.find((b) => b.job.id === jobId)?.job;
+  const title = detail.data?.recommendation.job.title || bookmarkJob?.title || "";
   const apps = useQuery({
     queryKey: ["opportunity", "applications", jobId, title],
     queryFn: ({ signal }) => api.applications(1, "", signal, title),
-    enabled: !!title,
-    refetchInterval: 8000,
+    enabled: !!title && !initialApp,
   });
-  const app = apps.data?.items.find((a) => a.job_id === jobId);
+  const [createdApp, setCreatedApp] = useState<string>();
+  const appId = createdApp || initialApp || apps.data?.items.find((a) => a.job_id === jobId)?.id;
+  const { record, refresh } = useApplication(appId);
+  const app = record.data;
   const gapRuns = useQuery({
     queryKey: ["opportunity", "gap-runs"],
     queryFn: ({ signal }) => api.gapRuns(signal),
@@ -350,87 +393,140 @@ function JobDetail({
     enabled: !!app,
   });
 
-  if (detail.isPending)
+  const go = (next: HubStep) => {
+    setTab(next);
+    void navigate({
+      to: "/opportunities",
+      search: {
+        job: jobId,
+        ...(runId ? { run: runId } : {}),
+        ...(appId ? { application: appId } : {}),
+        step: next,
+      },
+      replace: true,
+    });
+  };
+
+  const fromRun = detail.data?.recommendation;
+  const matchUnavailable = !runId || detail.isError;
+  if (detail.isPending && runId)
     return (
       <section className="career-panel ow-detail">
         <p className="nexus-meta">Loading this job…</p>
       </section>
     );
-  if (detail.isError)
+  const lookingUp = bookmarks.isPending || (!!title && !initialApp && apps.isPending);
+  if (matchUnavailable && !appId && !bookmarkJob && !lookingUp)
     return (
       <section className="career-panel ow-empty">
         <h2>This job is not in your latest matching run</h2>
         <p>
           {detail.error instanceof ApiError && detail.error.status === 404
-            ? "It may have been saved from an earlier run or filtered out. You can still prepare it in Applications."
+            ? "It may have been saved from an earlier run or filtered out. Re-run matching to see its fit."
             : "The job details could not be loaded."}
         </p>
-        <Link to="/applications" search={{ job: jobId }} className="nexus-text-link">
-          Open in Applications
+        <Link to="/matches" className="nexus-text-link">
+          Open My matches
           <ArrowUpRight size={13} />
         </Link>
       </section>
     );
 
-  const m = detail.data.recommendation;
+  const head = fromRun
+    ? {
+        title: fromRun.job.title,
+        company: fromRun.job.company,
+        rank: `#${fromRun.rank} · `,
+        meta: [
+          fromRun.job.location || "Location not supplied",
+          fromRun.job.location.toLowerCase().includes(fromRun.job.work_mode)
+            ? ""
+            : sentence(fromRun.job.work_mode),
+          sentence(fromRun.job.employment_type),
+          "Synthetic demo listing",
+        ],
+      }
+    : app
+      ? {
+          title: app.job.title,
+          company: app.job.company,
+          rank: "",
+          meta: [app.job.location, "Synthetic demo listing"],
+        }
+      : bookmarkJob
+        ? {
+            title: bookmarkJob.title,
+            company: bookmarkJob.company,
+            rank: "",
+            meta: [bookmarkJob.location, "Saved job", "Synthetic demo listing"],
+          }
+        : null;
+  if (!head)
+    return (
+      <section className="career-panel ow-detail">
+        <p className="nexus-meta">Loading this job…</p>
+      </section>
+    );
+
   const saved = !!bookmarks.data?.some((b) => b.job.id === jobId);
   const latestResume = resumes.data?.[0];
   const latestLetter = letters.data?.[0];
-  const steps: { label: string; state: "done" | "now" | "todo" }[] = [
-    { label: "Fit reviewed", state: "done" },
-    {
-      label: "Gaps checked",
-      state:
-        gapRun && readyGap(gapRun.status) && !gapRun.stale
-          ? "done"
-          : gapRun && activeGap(gapRun.status)
-            ? "now"
-            : "todo",
-    },
-    { label: "Application", state: app?.draft ? "done" : app ? "now" : "todo" },
-    {
-      label: "Tailored resume",
-      state: approvedDoc(latestResume?.status) ? "done" : latestResume ? "now" : "todo",
-    },
-    {
-      label: "Cover letter",
-      state: approvedDoc(latestLetter?.status) ? "done" : latestLetter ? "now" : "todo",
-    },
-    { label: "Submitted", state: app && submittedStatuses.includes(app.status) ? "done" : "todo" },
-  ];
-  const onTabKey = (event: KeyboardEvent) => {
-    const i = tabs.findIndex((t) => t.id === tab);
-    if (event.key === "ArrowRight") setTab(tabs[(i + 1) % tabs.length]!.id);
-    if (event.key === "ArrowLeft") setTab(tabs[(i + tabs.length - 1) % tabs.length]!.id);
+  const doc = (status?: string): StepItem["state"] =>
+    approvedDoc(status) ? "done" : status ? "now" : "todo";
+  const submitted = !!app && submittedStatuses.includes(app.status);
+  const stepState: Record<HubStep, StepItem["state"]> = {
+    fit: fromRun ? "done" : "todo",
+    gaps:
+      gapRun && readyGap(gapRun.status) && !gapRun.stale
+        ? "done"
+        : gapRun && activeGap(gapRun.status)
+          ? "now"
+          : "todo",
+    resume: doc(latestResume?.status),
+    letter: doc(latestLetter?.status),
+    apply: submitted ? "done" : app ? "now" : "todo",
+    track: app?.milestones["tracking_started_at"] ? "now" : "todo",
   };
+  const steps: StepItem[] = HUB_STEPS.map((id) => ({
+    id,
+    label: STEP_LABEL[id],
+    state: stepState[id],
+  }));
+  const needsApp = (reason: string) => (
+    <StartApplication
+      jobId={jobId}
+      runId={runId}
+      reason={reason}
+      onCreated={(id) => {
+        setCreatedApp(id);
+        void apps.refetch();
+      }}
+    />
+  );
 
   return (
     <section className="career-panel ow-detail" aria-labelledby="ow-job-title">
       <div className="ow-detail-head">
         <div>
           <p className="eyebrow">
-            #{m.rank} · {m.job.company}
+            {head.rank}
+            {head.company}
           </p>
-          <h2 id="ow-job-title">{m.job.title}</h2>
+          <h2 id="ow-job-title">{head.title}</h2>
           <p className="ow-detail-meta">
             <MapPin size={13} aria-hidden="true" />
-            {[
-              m.job.location || "Location not supplied",
-              m.job.location.toLowerCase().includes(m.job.work_mode)
-                ? ""
-                : sentence(m.job.work_mode),
-              sentence(m.job.employment_type),
-              "Synthetic demo listing",
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            {head.meta.filter(Boolean).join(" · ")}
           </p>
         </div>
         <div className="ow-head-actions">
-          <div className="ow-head-score">
-            <strong>{score(m)}</strong>
-            <span>{m.match_percentage != null ? "match estimate" : "hybrid score / 100"}</span>
-          </div>
+          {fromRun && (
+            <div className="ow-head-score">
+              <strong>{score(fromRun)}</strong>
+              <span>
+                {fromRun.match_percentage != null ? "match estimate" : "hybrid score / 100"}
+              </span>
+            </div>
+          )}
           <button
             type="button"
             className="nexus-ghost-button"
@@ -443,58 +539,59 @@ function JobDetail({
           </button>
         </div>
       </div>
-      <ol className="ow-progress" aria-label="Progress for this job">
-        {steps.map((s) => (
-          <li key={s.label} data-state={s.state}>
-            <i aria-hidden="true" />
-            <span>
-              {s.state === "done" && <Check size={11} aria-hidden="true" />}
-              {s.label}
-            </span>
-            <span className="sr-only">
-              {s.state === "done" ? "done" : s.state === "now" ? "in progress" : "not started"}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <div className="ow-tabs" role="tablist" aria-label="Job sections" onKeyDown={onTabKey}>
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`ow-tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`ow-panel-${t.id}`}
-            tabIndex={tab === t.id ? 0 : -1}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div
-        role="tabpanel"
-        id={`ow-panel-${tab}`}
-        aria-labelledby={`ow-tab-${tab}`}
-        className="ow-panel"
-      >
-        {tab === "fit" && <FitPanel m={m} />}
-        {tab === "gaps" && (
-          <GapsPanel jobId={jobId} runId={runId} gapRun={gapRun} actions={actions} />
-        )}
-        {tab === "prepare" && (
-          <PreparePanel
-            jobId={jobId}
-            runId={runId}
-            app={app}
-            appsLoading={apps.isPending}
-            resumeStatus={latestResume?.status}
-            letterStatus={latestLetter?.status}
-            actions={actions}
-          />
-        )}
-        {tab === "timeline" && <TimelinePanel appId={app?.id} />}
+      <Stepper
+        label="Steps for this job"
+        steps={steps}
+        current={tab}
+        onSelect={(id) => go(id as HubStep)}
+      />
+      <div className="ow-panel" role="region" aria-label={STEP_LABEL[tab]}>
+        {tab === "fit" &&
+          (fromRun ? (
+            <FitPanel m={fromRun} />
+          ) : (
+            <p className="nexus-meta">Fit details need this job in your latest matching run.</p>
+          ))}
+        {tab === "gaps" &&
+          (runId ? (
+            <GapsPanel jobId={jobId} runId={runId} gapRun={gapRun} actions={actions} />
+          ) : (
+            <p className="nexus-meta">Run matching first to analyse gaps for this job.</p>
+          ))}
+        {tab === "resume" &&
+          (app ? (
+            <ResumeStudio app={app} onChange={refresh} />
+          ) : (
+            needsApp(
+              "A tailored resume is made for one specific application, so start the application record first.",
+            )
+          ))}
+        {tab === "letter" &&
+          (app ? (
+            <LetterStudio app={app} onChange={refresh} />
+          ) : (
+            needsApp(
+              "A cover letter is written for one specific application, so start the application record first.",
+            )
+          ))}
+        {tab === "apply" &&
+          (record.isError ? (
+            <ErrorNotice error={record.error} retry={() => void record.refetch()} />
+          ) : app ? (
+            <ApplyStep record={app} refresh={refresh} />
+          ) : appId ? (
+            <p className="nexus-meta">Loading application…</p>
+          ) : (
+            needsApp(
+              "Creates a tracked application using the local demo portal. Fields are filled only from your confirmed facts, and nothing is sent to an employer.",
+            )
+          ))}
+        {tab === "track" &&
+          (app ? (
+            <TrackStep record={app} refresh={refresh} />
+          ) : (
+            <p className="nexus-meta">The timeline starts when you create an application.</p>
+          ))}
       </div>
       {actions.error ? <ErrorNotice error={actions.error} retry={actions.clearError} /> : null}
     </section>
@@ -649,142 +746,5 @@ function GapsPanel({
         <ArrowUpRight size={13} />
       </Link>
     </div>
-  );
-}
-
-function PreparePanel({
-  jobId,
-  runId,
-  app,
-  appsLoading,
-  resumeStatus,
-  letterStatus,
-  actions,
-}: {
-  jobId: string;
-  runId: string;
-  app: import("@/services/api/application-types").Application | undefined;
-  appsLoading: boolean;
-  resumeStatus: string | undefined;
-  letterStatus: string | undefined;
-  actions: ReturnType<typeof useWorkspaceAction>;
-}) {
-  if (appsLoading) return <p className="nexus-meta">Checking for an existing application…</p>;
-  if (!app)
-    return (
-      <div className="ow-callout">
-        <strong>Start an application for this job</strong>
-        <p>
-          Creates a tracked application record using the local demo form. Fields are filled only
-          from your confirmed facts, and nothing is sent to an employer.
-        </p>
-        <button
-          type="button"
-          className="btn-rose"
-          disabled={!!actions.busy}
-          onClick={() =>
-            void actions.run("create-app", () =>
-              api.createApplication({
-                job_id: jobId,
-                matching_run_id: runId,
-                provider: "demo",
-                demo_scenario: "standard",
-                use_ai: false,
-                allow_external_processing: false,
-              }),
-            )
-          }
-        >
-          {actions.busy === "create-app" ? "Creating…" : "Create application"}
-        </button>
-      </div>
-    );
-  const rows: {
-    title: string;
-    status: string;
-    to: "/applications" | "/resume-tailoring" | "/cover-letters";
-    cta: string;
-    done: boolean;
-  }[] = [
-    {
-      title: "Application form",
-      status: app.stale ? "Needs fresh preparation" : sentence(app.status),
-      to: "/applications",
-      cta: app.draft ? "Review application" : "Prepare form",
-      done: !!app.draft && !app.stale,
-    },
-    {
-      title: "Tailored resume",
-      status: resumeStatus ? sentence(resumeStatus) : "Not started",
-      to: "/resume-tailoring",
-      cta: resumeStatus ? "Open resume" : "Tailor resume",
-      done: approvedDoc(resumeStatus),
-    },
-    {
-      title: "Cover letter",
-      status: letterStatus ? sentence(letterStatus) : "Not started",
-      to: "/cover-letters",
-      cta: letterStatus ? "Open letter" : "Write cover letter",
-      done: approvedDoc(letterStatus),
-    },
-  ];
-  return (
-    <div className="ow-prepare">
-      <ul>
-        {rows.map((r) => (
-          <li key={r.title} data-done={r.done || undefined}>
-            <span className="ow-prepare-dot" aria-hidden="true">
-              {r.done ? <Check size={12} /> : null}
-            </span>
-            <div>
-              <strong>{r.title}</strong>
-              <p>{r.status}</p>
-            </div>
-            <Link
-              to={r.to}
-              search={{ application: app.id }}
-              className={r.done ? "nexus-ghost-button" : "btn-rose"}
-            >
-              {r.cta}
-              <ArrowUpRight size={13} />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="nexus-meta">
-        Each document needs your approval of the exact version. Submission is recorded only when you
-        report it yourself.
-      </p>
-    </div>
-  );
-}
-
-function TimelinePanel({ appId }: { appId: string | undefined }) {
-  const events = useQuery({
-    queryKey: ["opportunity", "timeline", appId],
-    queryFn: ({ signal }) => api.applicationTimeline(appId!, signal),
-    enabled: !!appId,
-  });
-  if (!appId)
-    return <p className="nexus-meta">The timeline starts when you create an application.</p>;
-  if (events.isPending) return <p className="nexus-meta">Loading timeline…</p>;
-  if (events.isError)
-    return <ErrorNotice error={events.error} retry={() => void events.refetch()} />;
-  const rows = [...events.data].reverse().slice(0, 12);
-  return rows.length ? (
-    <ol className="ow-timeline">
-      {rows.map((e) => (
-        <li key={e.seq}>
-          <i aria-hidden="true" />
-          <div>
-            <strong>{pretty(e.type).toLowerCase()}</strong>
-            <p>{e.payload.message || e.payload.text || pretty(e.payload.status || "")}</p>
-            <time dateTime={e.created_at}>{formatDate(e.created_at)}</time>
-          </div>
-        </li>
-      ))}
-    </ol>
-  ) : (
-    <p className="nexus-meta">No events recorded yet.</p>
   );
 }

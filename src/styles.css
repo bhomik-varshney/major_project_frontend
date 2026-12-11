@@ -3,6 +3,8 @@
 @import "tw-animate-css";
 @import "./workspace.css";
 @import "./nexus.css";
+@import "./pipeline.css";
+@import "./kit.css";
 @import "./theme-light.css";
 
 @custom-variant dark (&:is(.dark *));
